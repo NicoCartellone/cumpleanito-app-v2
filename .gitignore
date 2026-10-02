@@ -35,3 +35,5 @@ dist-ssr
 *.swp
 *.swo
 *~
+# Local Netlify folder
+.netlify
