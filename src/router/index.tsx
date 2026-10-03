@@ -14,6 +14,7 @@ import GroupDetailPage from '@/pages/GroupDetailPage';
 import GroupFormPage from '@/pages/GroupFormPage';
 import CalendarPage from '@/pages/CalendarPage';
 import SettingsPage from '@/pages/SettingsPage';
+import NotFoundPage from '@/pages/NotFoundPage';
 
 export const router = createBrowserRouter([
   {
@@ -107,6 +108,12 @@ export const router = createBrowserRouter([
             <SettingsPage />
           </ProtectedRoute>
         ),
+      },
+      {
+        // Catch-all inside Layout so a bad URL still renders the nav and gives
+        // the user a way out, instead of React Router's raw ErrorBoundary.
+        path: '*',
+        element: <NotFoundPage />,
       },
     ],
   },

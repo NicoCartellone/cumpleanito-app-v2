@@ -84,7 +84,7 @@ async function uploadPhoto(file: File): Promise<string | null> {
 export default function PersonFormPage({ mode }: Props) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { createPerson, updatePerson, fetchPeople } = usePeopleStore();
+  const { createPerson, updatePerson, fetchPeople, people } = usePeopleStore();
   const { groups, fetchGroups } = useGroupsStore();
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -106,27 +106,32 @@ export default function PersonFormPage({ mode }: Props) {
     },
   });
 
+  // Fetch on mount. The edit form is populated by the effect below once the
+  // person actually arrives in the store. Reading usePeopleStore.getState()
+  // here raced the fetch and left the form empty on direct navigation to
+  // /people/:id/edit, because it never re-ran after the data landed.
   useEffect(() => {
     fetchGroups();
-    if (mode === 'edit' && id) {
-      const { people } = usePeopleStore.getState();
-      const person = people.find((p) => p.id === id);
-      if (person) {
-        reset({
-          name: person.name,
-          birth_day: person.birth_day,
-          birth_month: person.birth_month,
-          birth_year: person.birth_year,
-          relationship_type: person.relationship_type,
-          whatsapp: person.whatsapp,
-          instagram: person.instagram,
-          notes: person.notes,
-          group_ids: person.groups?.map((g) => g.id) || [],
-        });
-        if (person.photo_url) setPhotoPreview(person.photo_url);
-      }
-    }
-  }, [id, mode, fetchGroups]);
+    if (mode === 'edit') fetchPeople();
+  }, [mode, fetchGroups, fetchPeople]);
+
+  const editingPerson = mode === 'edit' && id ? people.find((p) => p.id === id) : undefined;
+
+  useEffect(() => {
+    if (!editingPerson) return;
+    reset({
+      name: editingPerson.name,
+      birth_day: editingPerson.birth_day,
+      birth_month: editingPerson.birth_month,
+      birth_year: editingPerson.birth_year,
+      relationship_type: editingPerson.relationship_type,
+      whatsapp: editingPerson.whatsapp,
+      instagram: editingPerson.instagram,
+      notes: editingPerson.notes,
+      group_ids: editingPerson.groups?.map((g) => g.id) || [],
+    });
+    if (editingPerson.photo_url) setPhotoPreview(editingPerson.photo_url);
+  }, [editingPerson, reset]);
 
   // Constantes de validación
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];

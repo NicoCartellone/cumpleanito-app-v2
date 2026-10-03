@@ -56,20 +56,25 @@ export default function GroupFormPage({ mode }: Props) {
     },
   });
 
+  // Fetch the list on mount. The form itself is populated by the effect below,
+  // which re-runs once the group actually lands in the store. Reading the store
+  // inside this effect would race the async fetch and leave the form empty on
+  // direct navigation to /groups/:id/edit.
   useEffect(() => {
     fetchGroups();
-    if (mode === 'edit' && id) {
-      const group = groups.find((g) => g.id === id);
-      if (group) {
-        reset({
-          name: group.name,
-          emoji: group.emoji,
-          color: group.color,
-        });
-        setSelectedColor(group.color || '#6366f1');
-      }
-    }
-  }, [id, mode, fetchGroups]);
+  }, [fetchGroups]);
+
+  const editingGroup = mode === 'edit' && id ? groups.find((g) => g.id === id) : undefined;
+
+  useEffect(() => {
+    if (!editingGroup) return;
+    reset({
+      name: editingGroup.name,
+      emoji: editingGroup.emoji ?? undefined,
+      color: editingGroup.color ?? undefined,
+    });
+    setSelectedColor(editingGroup.color || '#6366f1');
+  }, [editingGroup, reset]);
 
   const onSubmit = async (data: GroupForm) => {
     const payload = {
