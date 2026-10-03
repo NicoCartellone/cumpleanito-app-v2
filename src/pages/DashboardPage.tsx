@@ -1,350 +1,286 @@
-import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Plus, Calendar, Users, Gift, ChevronRight, MessageSquare, ExternalLink } from 'lucide-react'
-import { usePeopleStore } from '@/features/people/store/peopleStore'
-import { useGroupsStore } from '@/features/groups/store/groupsStore'
-import { formatBirthday, daysUntilNextBirthday, getUpcomingBirthdays } from '@/shared/lib/dates'
-import { toast } from '@/shared/components/ui/Toast'
-import { whatsappUrl } from '@/shared/lib/utils'
-import { EmptyState } from '@/shared/components/ui/EmptyState'
-import { listVariants, listItemVariants, fadeInUp, cardHover, staggerContainer, staggerItem } from '@/shared/lib/animations'
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Plus, Users, MessageSquare, ChevronRight } from 'lucide-react';
+import { usePeopleStore } from '@/features/people/store/peopleStore';
+import { useGroupsStore } from '@/features/groups/store/groupsStore';
+import {
+  formatBirthday,
+  daysUntilNextBirthday,
+  getUpcomingBirthdays,
+} from '@/shared/lib/dates';
+import { whatsappUrl } from '@/shared/lib/utils';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+
+/** One fallback, defined once. The reference app repeated '🎉' in 4 places. */
+const FALLBACK_EMOJI = '🎂';
+
+/**
+ * Home.
+ *
+ * Section order follows the reference app: today banner, then a single
+ * dominant hero for the next birthday, then the upcoming list.
+ *
+ * The previous version of this page led with a 3-card stats row (people /
+ * next 7 days / this week). It was dropped because the nav already provides
+ * those destinations, and the hero conveys "next 7 days" better than a count
+ * does. The counts survive as a line of text in the upcoming card header.
+ */
+
+const fadeUp = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+};
 
 export default function DashboardPage() {
-  const { people, fetchPeople, loading: peopleLoading } = usePeopleStore()
-  const { groups, fetchGroups } = useGroupsStore()
+  const { people, fetchPeople, loading: peopleLoading } = usePeopleStore();
+  const { fetchGroups } = useGroupsStore();
 
   useEffect(() => {
-    fetchPeople()
-    fetchGroups()
-  }, [fetchPeople, fetchGroups])
+    fetchPeople();
+    fetchGroups();
+  }, [fetchPeople, fetchGroups]);
 
-  const today = people.filter((p) => daysUntilNextBirthday(p) === 0)
-  const upcoming = getUpcomingBirthdays(people, 7)
-  const thisWeekCount = upcoming.length
+  const today = people.filter((p) => daysUntilNextBirthday(p) === 0);
+
+  // The hero is the soonest birthday at ANY horizon, not just the 7-day
+  // window the old stats card used. 366 (not 365) so a leap year can't
+  // produce a negative fill width.
+  const next = getUpcomingBirthdays(people, 366)[0];
+
+  // 30 days is a more useful default than 7; notifications still use 7.
+  const upcoming = getUpcomingBirthdays(people, 30);
 
   if (peopleLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          className="h-12 w-12 border-4 border-purple-600 border-t-transparent rounded-full"
-        />
+      <div className="shell flex min-h-[50dvh] flex-col items-center justify-center gap-3">
+        <span className="text-5xl leading-none" aria-hidden>
+          🎂
+        </span>
+        <p className="text-[var(--color-muted)]">Cargando cumpleaños…</p>
       </div>
-    )
+    );
   }
 
-  const emptyState = people.length === 0
+  const isEmpty = people.length === 0;
 
-  // Renderizado de la lista de próximos cumpleaños
-  const renderUpcomingList = () => {
-    if (emptyState) {
-      return (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="text-center py-12"
-        >
-          <EmptyState
-            illustration="people"
-            title="No hay personas aún"
-            description="Agregá tu primer cumpleaños para empezar a recibir recordatorios."
-            action={{ label: 'Agregar persona', onClick: () => window.location.href = '/people/new' }}
-          />
-        </motion.div>
-      )
-    }
-
-    if (upcoming.length === 0) {
-      return (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center py-8 text-gray-500 dark:text-gray-400"
-        >
-          No hay cumpleaños en los próximos 7 días
-        </motion.div>
-      )
-    }
-
-    return (
-      <motion.div
-        variants={listVariants}
-        className="divide-y divide-gray-200 dark:divide-gray-700"
-      >
-        {upcoming.map((item) => {
-          const person = item.person
-          const daysUntil = item.daysUntil
-          return (
-            <motion.div key={person.id} variants={listItemVariants}>
-              <Link
-                to={`/people/${person.id}`}
-                className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                whileHover={{ x: 4 }}
-              >
-                <div className="flex items-center gap-4">
-                  <motion.div
-                    whileHover={{ scale: 1.1, rotate: 3 }}
-                    transition={{ duration: 0.2 }}
-                    className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-xl"
-                  >
-                    {person.photo_url ? (
-                      <img src={person.photo_url} alt={person.name} className="w-12 h-12 rounded-full object-cover" />
-                    ) : (
-                      <span className="text-2xl">{person.emoji || '🎂'}</span>
-                    )}
-                  </motion.div>
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">{person.name}</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {formatBirthday(person.birth_month, person.birth_day)}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <motion.span
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className={`font-medium ${daysUntil === 0 ? 'text-pink-600' : 'text-gray-900 dark:text-white'}`}
-                  >
-                    {daysUntil === 0 ? '¡Hoy!' : `En ${daysUntil} día${daysUntil !== 1 ? 's' : ''}`}
-                  </motion.span>
-                  {person.whatsapp && (
-                    <a
-                      href={whatsappUrl(person)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="p-2 text-green-600 hover:text-green-500 transition-colors"
-                      aria-label={`Saludar a ${person.name} por WhatsApp`}
-                      whileHover={{ scale: 1.15 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      <MessageSquare className="w-5 h-5" />
-                    </a>
-                  )}
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
-                </div>
-              </Link>
-            </motion.div>
-          )
-        })}
-      </motion.div>
-    )
-  }
+  // Fraction of the year still to wait. Clamped both ends: the reference app
+  // left this unguarded, so a birthday 366 days out rendered a negative
+  // width, which browsers discard — the bar silently fell back to its
+  // natural width instead of rendering empty.
+  const heroProgress = next
+    ? Math.max(0, Math.min(100, ((366 - next.daysUntil) / 366) * 100))
+    : 0;
 
   return (
-    <div className="p-4 sm:p-6 space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="space-y-6"
-      >
-        {/* Today Section */}
-        {today.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="bg-gradient-to-r from-pink-50 to-purple-50 dark:from-pink-900/20 dark:to-purple-900/20 border border-pink-200 dark:border-pink-800 rounded-xl p-4 sm:p-6"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <motion.span
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-                className="text-3xl"
-              >
-                🎂
-              </motion.span>
-              <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                  ¡Hoy cumple{today.length > 1 ? 'n' : ''} {today.map((p) => p.name).join(', ')}!
-                </h2>
-                <p className="text-gray-600 dark:text-gray-400">No te olvides de saludar 🎉</p>
-              </div>
+    <div className="shell flex flex-col gap-5 pb-6 pt-16">
+      {/* Today's birthdays */}
+      {today.length > 0 && (
+        <motion.div
+          {...fadeUp}
+          transition={{ duration: 0.35 }}
+          className="rounded-[var(--radius-card)] border border-[var(--color-primary-light)]
+                     bg-[rgb(244_114_182/0.15)] p-4"
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-3xl leading-none" aria-hidden>
+              🎂
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-[var(--color-ink)]">
+                ¡Hoy cumple{today.length > 1 ? 'n' : ''}{' '}
+                {today.map((p) => p.name).join(', ')}!
+              </h2>
+              <p className="text-sm text-[var(--color-muted)]">
+                No te olvides de saludar 🎉
+              </p>
             </div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, staggerChildren: 0.1 }}
-              className="flex flex-wrap gap-2"
-            >
-              {today.map((person) => (
-                <motion.div
-                  key={person.id}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-800 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <Link to={`/people/${person.id}`} className="flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4" />
-                    Saludar a {person.name}
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.div>
-          </motion.div>
-        )}
-
-        {/* Stats Row */}
-        <motion.div
-          variants={staggerContainer}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-4"
-        >
-          <motion.div
-            variants={staggerItem}
-            {...cardHover}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4"
-          >
-            <Link to="/people">
-              <div className="flex items-center gap-3">
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  transition={{ duration: 0.2 }}
-                  className="w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center"
-                >
-                  <Users className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                </motion.div>
-                <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Personas</p>
-                  <motion.p
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="text-2xl font-bold text-gray-900 dark:text-white"
-                  >
-                    {people.length}
-                  </motion.p>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-          <motion.div
-            variants={staggerItem}
-            {...cardHover}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4"
-          >
-            <Link to="/calendar">
-              <div className="flex items-center gap-3">
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: -5 }}
-                  transition={{ duration: 0.2 }}
-                  className="w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center"
-                >
-                  <Calendar className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                </motion.div>
-                <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Próximos 7 días</p>
-                  <motion.p
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="text-2xl font-bold text-gray-900 dark:text-white"
-                  >
-                    {upcoming.length}
-                  </motion.p>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-          <motion.div
-            variants={staggerItem}
-            {...cardHover}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4"
-          >
-            <Link to="/groups">
-              <div className="flex items-center gap-3">
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: -5 }}
-                  transition={{ duration: 0.2 }}
-                  className="w-12 h-12 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center"
-                >
-                  <Gift className="w-6 h-6 text-green-600 dark:text-green-400" />
-                </motion.div>
-                <div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Cumples esta semana</p>
-                  <motion.p
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="text-2xl font-bold text-gray-900 dark:text-white"
-                  >
-                    {thisWeekCount}
-                  </motion.p>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {today.map((person) => (
+              <a
+                key={person.id}
+                href={whatsappUrl(person)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-chip)]
+                           bg-[var(--color-glass-hover)] px-3 py-1.5 text-sm font-medium
+                           text-[var(--color-ink)] transition-transform duration-150 ease active:scale-95"
+              >
+                <MessageSquare className="h-4 w-4" aria-hidden />
+                Saludar a {person.name}
+              </a>
+            ))}
+          </div>
         </motion.div>
+      )}
 
-        {/* Upcoming Birthdays */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700"
+      {/* Hero — the next birthday. Largest element on the page is the day
+          count, not the person; that is the reference app's emphasis. */}
+      {next && (
+        <motion.section
+          {...fadeUp}
+          transition={{ duration: 0.35, delay: 0.05 }}
+          className="glass-hero flex flex-col items-center gap-4 p-7 text-center"
         >
-          <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="font-semibold text-gray-900 dark:text-white">Próximos cumpleaños</h2>
-            <Link to="/calendar" className="text-sm text-purple-600 hover:text-purple-500 font-medium flex items-center gap-1">
-              Ver todos <ChevronRight className="w-4 h-4" />
-            </Link>
+          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-primary)]">
+            Próximo cumpleaños
+          </span>
+
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-5xl leading-none" aria-hidden>
+              {next.person.emoji || FALLBACK_EMOJI}
+            </span>
+            <h2 className="text-[clamp(1.75rem,5vw,2.5rem)] font-bold tracking-[-0.03em] text-[var(--color-ink)]">
+              {next.person.name}
+            </h2>
+            <p className="text-base text-[var(--color-muted)]">
+              {formatBirthday(next.person.birth_month, next.person.birth_day)}
+            </p>
           </div>
 
-          {renderUpcomingList()}
+          <div className="flex flex-col items-center">
+            <span className="text-[clamp(3rem,8vw,4.5rem)] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-ink)] tabular-nums">
+              {next.daysUntil === 0 ? '¡Hoy!' : next.daysUntil}
+            </span>
+            {next.daysUntil !== 0 && (
+              <span className="mt-1 text-sm uppercase tracking-[0.12em] text-[var(--color-muted)]">
+                días
+              </span>
+            )}
+          </div>
 
-        </motion.div>
+          <div
+            className="h-1.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[var(--color-glass-hover)]"
+            role="progressbar"
+            aria-valuenow={Math.round(heroProgress)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-full rounded-full transition-[width] duration-500 ease
+                         bg-[linear-gradient(90deg,var(--color-primary),var(--color-secondary))]"
+              style={{ width: `${heroProgress}%` }}
+            />
+          </div>
+        </motion.section>
+      )}
 
-        {/* Quick Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+      {/* Quick actions */}
+      <motion.div
+        {...fadeUp}
+        transition={{ duration: 0.35, delay: 0.1 }}
+        className="grid grid-cols-2 gap-3"
+      >
+        <Link
+          to="/people/new"
+          className="glass-card flex items-center justify-center gap-2 p-4
+                     transition-transform duration-150 ease active:scale-95"
         >
-          <motion.div
-            variants={staggerItem}
-            {...cardHover}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 flex items-center gap-3"
-          >
-            <Link to="/people/new">
-              <motion.div
-                whileHover={{ scale: 1.1, rotate: 10 }}
-                transition={{ duration: 0.2 }}
-                className="w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center"
-              >
-                <Plus className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-              </motion.div>
-              <div>
-                <p className="font-medium text-gray-900 dark:text-white">Agregar persona</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Nuevo cumpleaños</p>
-              </div>
-            </Link>
-          </motion.div>
-          <motion.div
-            variants={staggerItem}
-            {...cardHover}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 flex items-center gap-3"
-          >
-            <Link to="/groups/new">
-              <motion.div
-                whileHover={{ scale: 1.1, rotate: -10 }}
-                transition={{ duration: 0.2 }}
-                className="w-12 h-12 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center"
-              >
-                <Users className="w-6 h-6 text-green-600 dark:text-green-400" />
-              </motion.div>
-              <div>
-                <p className="font-medium text-gray-900 dark:text-white">Crear grupo</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Organizar contactos</p>
-              </div>
-            </Link>
-          </motion.div>
-        </motion.div>
+          <Plus className="h-5 w-5 text-[var(--color-primary)]" aria-hidden />
+          <span className="text-sm font-semibold text-[var(--color-ink)]">
+            Agregar persona
+          </span>
+        </Link>
+        <Link
+          to="/groups/new"
+          className="glass-card flex items-center justify-center gap-2 p-4
+                     transition-transform duration-150 ease active:scale-95"
+        >
+          <Users className="h-5 w-5 text-[var(--color-secondary)]" aria-hidden />
+          <span className="text-sm font-semibold text-[var(--color-ink)]">
+            Crear grupo
+          </span>
+        </Link>
       </motion.div>
+
+      {/* Upcoming */}
+      <motion.section
+        {...fadeUp}
+        transition={{ duration: 0.35, delay: 0.15 }}
+        className="glass-card overflow-hidden"
+      >
+        <header className="flex items-center justify-between gap-3 px-5 pt-5">
+          <h2 className="label-micro">Próximos cumpleaños</h2>
+          {!isEmpty && (
+            <Link
+              to="/calendar"
+              className="flex items-center gap-0.5 text-xs font-semibold text-[var(--color-primary)]"
+            >
+              Ver todos <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          )}
+        </header>
+
+        {!isEmpty && (
+          <p className="px-5 pt-1 text-xs text-[var(--color-muted)] tabular-nums">
+            {people.length} {people.length === 1 ? 'persona' : 'personas'}
+            {upcoming.length > 0 && ` · ${upcoming.length} en 30 días`}
+          </p>
+        )}
+
+        <div className="px-5 pb-2 pt-2">
+          {isEmpty ? (
+            <EmptyState
+              illustration="people"
+              title="No hay personas aún"
+              description="Agregá tu primer cumpleaños para empezar a recibir recordatorios."
+              action={{ label: 'Agregar persona', onClick: () => navigateTo('/people/new') }}
+            />
+          ) : upcoming.length === 0 ? (
+            <p className="py-8 text-center text-sm text-[var(--color-muted)]">
+              No hay cumpleaños en los próximos 30 días
+            </p>
+          ) : (
+            <ul>
+              {upcoming.map(({ person, daysUntil }) => (
+                <li key={person.id}>
+                  <Link
+                    to={`/people/${person.id}`}
+                    className="flex items-center gap-3 border-b border-[var(--color-glass)]
+                               py-3 transition-colors last:border-b-0 hover:bg-[var(--color-glass-hover)]"
+                  >
+                    <span className="w-8 shrink-0 text-center text-2xl leading-none" aria-hidden>
+                      {person.emoji || FALLBACK_EMOJI}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-base font-semibold text-[var(--color-ink)]">
+                        {person.name}
+                      </span>
+                      <span className="block text-[13px] text-[var(--color-muted)]">
+                        {formatBirthday(person.birth_month, person.birth_day)}
+                      </span>
+                    </span>
+                    <span className="w-20 shrink-0 text-right text-[13px] font-semibold tabular-nums text-[var(--color-primary)]">
+                      {daysUntil === 0
+                        ? '¡Hoy!'
+                        : `en ${daysUntil} ${daysUntil === 1 ? 'día' : 'días'}`}
+                    </span>
+                    {person.whatsapp && (
+                      <a
+                        href={whatsappUrl(person)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        aria-label={`Saludar a ${person.name} por WhatsApp`}
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-chip)]
+                                   text-[var(--color-success)] transition-colors hover:bg-[var(--color-glass-hover)]"
+                      >
+                        <MessageSquare className="h-4 w-4" aria-hidden />
+                      </a>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </motion.section>
     </div>
-  )
+  );
+}
+
+/** EmptyState takes an onClick, not an href. */
+function navigateTo(path: string) {
+  window.location.assign(path);
 }

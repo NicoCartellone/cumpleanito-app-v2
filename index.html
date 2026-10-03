@@ -1,10 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>temp-project</title>
+    <!-- viewport-fit=cover is what makes env(safe-area-inset-*) resolve,
+         which the floating nav and the page gutters both depend on. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1a0a2e" />
+    <meta name="description" content="Cumpleañito — recordá los cumpleaños de las personas que querés." />
+
+    <!-- iOS standalone: black-translucent lets content flow under the status
+         bar, which is why the shell carries safe-area-inset-top padding. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Cumpleañito" />
+
+    <title>Cumpleañito</title>
   </head>
   <body>
     <div id="root"></div>
