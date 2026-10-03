@@ -89,6 +89,10 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           email,
           password,
           options: {
+            // Without this, confirmation links fall back to the Supabase Site
+            // URL instead of the current origin, which sends the user to
+            // localhost in production.
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
             data: {
               full_name: data.full_name,
               birth_date: data.birth_date,
