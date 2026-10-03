@@ -36,6 +36,104 @@ export default function DashboardPage() {
 
   const emptyState = people.length === 0
 
+  // Renderizado de la lista de próximos cumpleaños
+  const renderUpcomingList = () => {
+    if (emptyState) {
+      return (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.2 }}
+          className="text-center py-12"
+        >
+          <EmptyState
+            illustration="people"
+            title="No hay personas aún"
+            description="Agregá tu primer cumpleaños para empezar a recibir recordatorios."
+            action={{ label: 'Agregar persona', onClick: () => window.location.href = '/people/new' }}
+          />
+        </motion.div>
+      )
+    }
+
+    if (upcoming.length === 0) {
+      return (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="text-center py-8 text-gray-500 dark:text-gray-400"
+        >
+          No hay cumpleaños en los próximos 7 días
+        </motion.div>
+      )
+    }
+
+    return (
+      <motion.div
+        variants={listVariants}
+        className="divide-y divide-gray-200 dark:divide-gray-700"
+      >
+        {upcoming.map((item) => {
+          const person = item.person
+          const daysUntil = item.daysUntil
+          return (
+            <motion.div key={person.id} variants={listItemVariants}>
+              <Link
+                to={`/people/${person.id}`}
+                className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                whileHover={{ x: 4 }}
+              >
+                <div className="flex items-center gap-4">
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotate: 3 }}
+                    transition={{ duration: 0.2 }}
+                    className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-xl"
+                  >
+                    {person.photo_url ? (
+                      <img src={person.photo_url} alt={person.name} className="w-12 h-12 rounded-full object-cover" />
+                    ) : (
+                      <span className="text-2xl">{person.emoji || '🎂'}</span>
+                    )}
+                  </motion.div>
+                  <div>
+                    <p className="font-medium text-gray-900 dark:text-white">{person.name}</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {formatBirthday(person.birth_month, person.birth_day)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className={`font-medium ${daysUntil === 0 ? 'text-pink-600' : 'text-gray-900 dark:text-white'}`}
+                  >
+                    {daysUntil === 0 ? '¡Hoy!' : `En ${daysUntil} día${daysUntil !== 1 ? 's' : ''}`}
+                  </motion.span>
+                  {person.whatsapp && (
+                    <a
+                      href={whatsappUrl(person)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="p-2 text-green-600 hover:text-green-500 transition-colors"
+                      aria-label={`Saludar a ${person.name} por WhatsApp`}
+                      whileHover={{ scale: 1.15 }}
+                      whileTap={{ scale: 0.9 }}
+                    >
+                      <MessageSquare className="w-5 h-5" />
+                    </a>
+                  )}
+                  <ChevronRight className="w-4 h-4 text-gray-400" />
+                </div>
+              </Link>
+            </motion.div>
+          )
+        })}
+      </motion.div>
+    )
+  }
+
   return (
     <div className="p-4 sm:p-6 space-y-6">
       <motion.div
@@ -195,91 +293,8 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          {emptyState ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.2 }}
-              className="text-center py-12"
-            >
-              <EmptyState
-                illustration="people"
-                title="No hay personas aún"
-                description="Agregá tu primer cumpleaños para empezar a recibir recordatorios."
-                action={{ label: 'Agregar persona', onClick: () => window.location.href = '/people/new' }}
-              />
-            </motion.div>
-          ) : upcoming.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center py-8 text-gray-500 dark:text-gray-400"
-            >
-              No hay cumpleaños en los próximos 7 días
-            </motion.div>
-          ) : (
-            <motion.div
-              variants={listVariants}
-              className="divide-y divide-gray-200 dark:divide-gray-700"
-            >
-              {upcoming.map((item) => {
-                const person = item.person
-                const daysUntil = item.daysUntil
-                return (
-                  <motion.div key={person.id} variants={listItemVariants}>
-                    <Link
-                      to={`/people/${person.id}`}
-                      className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                      whileHover={{ x: 4 }}
-                    >
-                      <div className="flex items-center gap-4">
-                        <motion.div
-                          whileHover={{ scale: 1.1, rotate: 3 }}
-                          transition={{ duration: 0.2 }}
-                          className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-xl"
-                        >
-                          {person.photo_url ? (
-                            <img src={person.photo_url} alt={person.name} className="w-12 h-12 rounded-full object-cover" />
-                          ) : (
-                            <span className="text-2xl">{person.emoji || '🎂'}</span>
-                          )}
-                        </motion.div>
-                        <div>
-                          <p className="font-medium text-gray-900 dark:text-white">{person.name}</p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {formatBirthday(person.birth_month, person.birth_day)}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <motion.span
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className={`font-medium ${daysUntil === 0 ? 'text-pink-600' : 'text-gray-900 dark:text-white'}`}
-                        >
-                          {daysUntil === 0 ? '¡Hoy!' : `En ${daysUntil} día${daysUntil !== 1 ? 's' : ''}`}
-                        </motion.span>
-                        {person.whatsapp && (
-                          <a
-                            href={whatsappUrl(person)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="p-2 text-green-600 hover:text-green-500 transition-colors"
-                            aria-label={`Saludar a ${person.name} por WhatsApp`}
-                            whileHover={{ scale: 1.15 }}
-                            whileTap={{ scale: 0.9 }}
-                          >
-                            <MessageSquare className="w-5 h-5" />
-                          </a>
-                        )}
-                        <ChevronRight className="w-4 h-4 text-gray-400" />
-                      </div>
-                    </Link>
-)
-                )
-              })}
-            </motion.div>
+          {renderUpcomingList()}
+
         </motion.div>
 
         {/* Quick Actions */}

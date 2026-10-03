@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { RefreshCw, X, AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
+import { RefreshCw, X, CheckCircle, Loader2 } from 'lucide-react'
+import { useUpdateNotification } from '@/shared/hooks/useUpdateNotification'
 
 interface UpdateNotificationProps {
   onUpdate?: () => void
@@ -8,78 +8,13 @@ interface UpdateNotificationProps {
 }
 
 export function UpdateNotification({ onUpdate, checkInterval = 60000 }: UpdateNotificationProps) {
-  const [show, setShow] = useState(false)
-  const [updateAvailable, setUpdateAvailable] = useState(false)
-  const [updating, setUpdating] = useState(false)
-  const registrationRef = useRef<ServiceWorkerRegistration | null>(null)
-
-  useEffect(() => {
-    if (!('serviceWorker' in navigator)) return
-
-    navigator.serviceWorker.ready.then((registration) => {
-      registrationRef.current = registration
-
-      // Check for updates periodically
-      const checkForUpdate = async () => {
-        try {
-          await registration.update()
-        } catch (err) {
-          console.warn('SW update check failed:', err)
-        }
-      }
-
-      // Listen for controller change (new SW activated)
-      let refreshing = false
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshing) return
-        refreshing = true
-        window.location.reload()
-      })
-
-      // Listen for updatefound
-      registration.addEventListener('updatefound', () => {
-        const newWorker = registration.installing
-        if (newWorker) {
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              setUpdateAvailable(true)
-              setShow(true)
-            }
-          })
-        })
-      })
-
-      // Initial check
-      checkForUpdate()
-
-      // Periodic checks
-      const interval = setInterval(checkForUpdate, checkInterval)
-
-      return () => {
-        clearInterval(interval)
-      }
-    })
-  }, [checkInterval])
-
-  const handleUpdate = async () => {
-    if (!registrationRef.current?.waiting) return
-
-    setUpdating(true)
-    try {
-      // Tell waiting SW to skip waiting
-      registrationRef.current.waiting.postMessage({ type: 'SKIP_WAITING' })
-      onUpdate?.()
-    } catch (err) {
-      console.error('Update failed:', err)
-      setUpdating(false)
-    }
-  }
-
-  const handleDismiss = () => {
-    setShow(false)
-    // Don't show again for this session
-    sessionStorage.setItem('update-dismissed', 'true')
-  }
+  const {
+    show,
+    updateAvailable,
+    updating,
+    handleDismiss,
+    handleUpdate,
+  } = useUpdateNotification({ onUpdate, checkInterval })
 
   if (!updateAvailable || !show) return null
 
@@ -112,7 +47,7 @@ export function UpdateNotification({ onUpdate, checkInterval = 60000 }: UpdateNo
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              onClick={() => setShow(false)}
+              onClick={handleDismiss}
               className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
               aria-label="Descartar"
             >

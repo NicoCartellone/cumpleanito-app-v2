@@ -221,15 +221,15 @@ export interface Database {
         Relationships: [];
       };
     };
-    Views: {};
+    Views: Record<string, never>;
     Functions: {
-      send_daily_birthday_notifications: { Args: Record<PropertyKey, never>; Returns: undefined };
-      handle_new_user: { Args: Record<PropertyKey, never>; Returns: unknown };
-      handle_new_user_notification_prefs: { Args: Record<PropertyKey, never>; Returns: unknown };
-      moddatetime: { Args: Record<PropertyKey, never>; Returns: unknown };
+      send_daily_birthday_notifications: { Args: Record<string, never>; Returns: undefined };
+      handle_new_user: { Args: Record<string, never>; Returns: unknown };
+      handle_new_user_notification_prefs: { Args: Record<string, never>; Returns: unknown };
+      moddatetime: { Args: Record<string, never>; Returns: unknown };
     };
-    Enums: {};
-    CompositeTypes: {};
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
   };
 }
 
