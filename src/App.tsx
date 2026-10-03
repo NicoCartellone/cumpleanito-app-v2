@@ -1,42 +1,25 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from '@/components/ui/toaster';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      retry: 1,
-    },
-  },
-});
+import { useEffect } from 'react';
+import { RouterProvider } from 'react-router-dom';
+import { useAuthStore } from './features/auth/store/authStore';
+import { PWAInstallPrompt } from './shared/components/ui/PWAInstallPrompt';
+import { UpdateNotification } from './shared/components/ui/UpdateNotification';
 
 function App() {
+  const initializeAuth = useAuthStore((s) => s.initializeAuth);
+
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-                Home Page - Cumpleanito
-              </div>
-            }
-          />
-          <Route
-            path="*"
-            element={
-              <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
-                404 - Not Found
-              </div>
-            }
-          />
-        </Routes>
-        <Toaster />
-      </BrowserRouter>
-    </QueryClientProvider>
+    <>
+      <RouterProvider router={router} />
+      <PWAInstallPrompt autoShow={true} />
+      <UpdateNotification checkInterval={60000} />
+    </>
   );
 }
+
+import { router } from './router';
 
 export default App;
