@@ -1,0 +1,5 @@
+# SPA fallback: React Router uses the History API, so deep links like
+# /dashboard or /people/123 must serve index.html and let the client
+# router resolve the path. Without this, Netlify returns its own
+# "Page not found" on every hard refresh.
+/*    /index.html   200
