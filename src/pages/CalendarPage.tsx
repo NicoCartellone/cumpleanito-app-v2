@@ -12,7 +12,8 @@ import {
   isSameDay,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Link, motion } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { usePeopleStore } from '@/features/people/store/peopleStore';
 import { useGroupsStore } from '@/features/groups/store/groupsStore';
 import { getUpcomingBirthdays, formatBirthday, daysUntilNextBirthday } from '@/shared/lib/dates';

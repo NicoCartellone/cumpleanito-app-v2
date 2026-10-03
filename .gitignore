@@ -35,5 +35,14 @@ dist-ssr
 *.swp
 *.swo
 *~
+
 # Local Netlify folder
 .netlify
+
+# Generated TypeScript artifacts
+# These shadow vite.config.ts: Vite prefers vite.config.js and silently
+# ignores the real config. Never commit them.
+vite.config.js
+vite.config.d.ts
+tsconfig.tsbuildinfo
+*.tsbuildinfo

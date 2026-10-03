@@ -1,6 +1,7 @@
 import { Plus, Users, Search, Filter, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, motion } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { usePeopleStore } from '@/features/people/store/peopleStore';
 import { formatBirthday, daysUntilNextBirthday } from '@/shared/lib/dates';
 import { toast } from '@/shared/components/ui/Toast';

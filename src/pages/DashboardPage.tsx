@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { Link, motion } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { Plus, Calendar, Users, Gift, ChevronRight, MessageSquare, ExternalLink } from 'lucide-react'
 import { usePeopleStore } from '@/features/people/store/peopleStore'
 import { useGroupsStore } from '@/features/groups/store/groupsStore'

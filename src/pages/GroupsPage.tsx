@@ -1,5 +1,6 @@
 import { Plus, Users, Edit, Trash2 } from 'lucide-react';
-import { Link, motion } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useGroupsStore } from '@/features/groups/store/groupsStore';
 import { toast } from '@/shared/components/ui/Toast';
 import { EmptyGroups, ListSkeleton } from '@/shared/components';

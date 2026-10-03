@@ -1,36 +1,28 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 interface UseUpdateNotificationOptions {
   onUpdate?: () => void
   checkInterval?: number
 }
 
-interface UseUpdateNotificationReturn {
-  show: boolean
-  updateAvailable: boolean
-  updating: boolean
-  handleDismiss: () => void
-  handleUpdate: () => Promise<void>
-}
-
 export function useUpdateNotification({
   onUpdate,
   checkInterval = 60000,
-}: UseUpdateNotificationOptions): UseUpdateNotificationReturn {
+}: UseUpdateNotificationOptions) {
   const [show, setShow] = useState(false)
   const [updateAvailable, setUpdateAvailable] = useState(false)
   const [updating, setUpdating] = useState(false)
+
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null)
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const refreshingRef = useRef(true)
 
   const checkForUpdate = useCallback(async () => {
     if (!('serviceWorker' in navigator)) return
     try {
-      const registration = await navigator.serviceWorker.ready
-      await registration.update()
+      const reg = await navigator.serviceWorker.getRegistration()
+      await reg?.update()
     } catch (err) {
-      console.warn('SW update check failed:', err)
+      console.warn('[update] check failed', err)
     }
   }, [])
 
@@ -40,95 +32,50 @@ export function useUpdateNotification({
     window.location.reload()
   }, [])
 
-  // Initialize Service Worker - no cleanup function to avoid parser issues
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
 
-    let mounted = true
+    let intervalId: ReturnType<typeof setInterval> | undefined
 
-    const checkForUpdate = async () => {
-      if (!mounted) return
-      try {
-        const registration = await navigator.serviceWorker.ready
-        await registration.update()
-      } catch (err) {
-        console.warn('SW update check failed:', err)
-      }
+    const handleUpdateFound = (reg: ServiceWorkerRegistration) => {
+      const installing = reg.installing
+      if (!installing) return
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+          setUpdateAvailable(true)
+          setShow(true)
+        }
+      })
     }
 
-    const initSW = async () => {
+    const init = async () => {
       const reg = await navigator.serviceWorker.ready
       registrationRef.current = reg
+      reg.addEventListener('updatefound', () => handleUpdateFound(reg))
+      await reg.update()
+      intervalId = setInterval(() => void checkForUpdate(), checkInterval)
+    }
 
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing
-        if (newWorker) {
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              setUpdateAvailable(true)
-              setShow(true)
-            }
-          })
-        })
+    void init()
+    navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange)
 
-        checkForUpdate()
-
-        const interval = setInterval(checkForUpdate, checkInterval)
-        intervalRef.current = interval
-
-        navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange)
-      }
-
-      initSW()
-    }, [checkInterval])
-
-  // Cleanup effect - separate to avoid parser issues
-  useEffect(() => {
     return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
+      if (intervalId) clearInterval(intervalId)
       navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange)
     }
-  }, [handleControllerChange])
-
-  const checkForUpdate = useCallback(async () => {
-    if (!('serviceWorker' in navigator)) return
-    try {
-      const registration = await navigator.serviceWorker.ready
-      await registration.update()
-    } catch (err) {
-      console.warn('SW update check failed:', err)
-    }
-  }, [])
-
-  const handleControllerChange = useCallback(() => {
-    if (refreshingRef.current) return
-    refreshingRef.current = true
-    window.location.reload()
-  }, [])
+  }, [checkForUpdate, checkInterval, handleControllerChange])
 
   const handleUpdate = useCallback(async () => {
-    if (!registrationRef.current?.waiting) return
-
+    const waiting = registrationRef.current?.waiting
+    if (!waiting) return
     setUpdating(true)
-    try {
-      registrationRef.current.waiting.postMessage({ type: 'SKIP_WAITING' })
-      onUpdate?.()
-    } catch (err) {
-      console.error('Update failed:', err)
-      setUpdating(false)
-    }
+    waiting.postMessage({ type: 'SKIP_WAITING' })
+    onUpdate?.()
   }, [onUpdate])
 
   const handleDismiss = useCallback(() => {
     setShow(false)
-    sessionStorage.setItem('update-dismissed', 'true')
   }, [])
 
-  return {
-    show,
-    updateAvailable,
-    updating,
-    handleDismiss,
-    handleUpdate,
-  }
+  return { show, updateAvailable, updating, handleDismiss, handleUpdate }
 }
