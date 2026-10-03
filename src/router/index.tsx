@@ -77,6 +77,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'groups/:id/edit',
+        element: (
+          <ProtectedRoute>
+            <GroupFormPage mode="edit" />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'groups/:id',
         element: (
           <ProtectedRoute>
