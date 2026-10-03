@@ -1,5 +1,6 @@
 import { Outlet, Link } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/store/authStore';
+import Avatar from '@/shared/components/ui/Avatar';
 import BottomNav from './BottomNav';
 
 /**
@@ -15,16 +16,21 @@ import BottomNav from './BottomNav';
  * readable at 9px and the pill turns into a drawer.
  */
 export default function Layout() {
-  const { user } = useAuthStore();
+  const { user, profile } = useAuthStore();
 
+  // profile.avatar_url first: that is the field Settings writes to via
+  // updateProfile, so it holds the photo the user actually chose. The OAuth
+  // provider avatar in user_metadata is only a seed from signup and never
+  // changes when they edit their picture. Reading metadata alone meant an
+  // uploaded avatar never appeared here at all.
   const avatarUrl =
-    (user?.user_metadata?.avatar_url as string | undefined) ?? undefined;
+    profile?.avatar_url ?? (user?.user_metadata?.avatar_url as string | undefined);
+
   const displayName =
+    profile?.display_name ??
     (user?.user_metadata?.full_name as string | undefined) ??
     user?.email ??
     '';
-
-  const initial = displayName.trim().charAt(0).toUpperCase() || '🙂';
 
   return (
     <div className="min-h-dvh">
@@ -45,11 +51,7 @@ export default function Layout() {
           right: 'max(16px, env(safe-area-inset-right))',
         }}
       >
-        {avatarUrl ? (
-          <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <span aria-hidden>{initial}</span>
-        )}
+        <Avatar src={avatarUrl} name={displayName} />
       </Link>
 
       <main className="flex-1">
