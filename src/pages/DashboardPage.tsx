@@ -17,7 +17,7 @@ import Avatar from '@/shared/components/ui/Avatar';
 const FALLBACK_EMOJI = 'ðŸŽ‚';
 
 /** Avatars shown in the hero stack before collapsing to "+N". */
-const MAX_STACK = 4; // rebuild: grouped hero
+const MAX_STACK = 5; // rebuild: grouped hero
 
 /**
  * "Ana", "Ana y Beto", "Ana, Beto y Carla", up to five by name. Past that the
