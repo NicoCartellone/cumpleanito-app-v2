@@ -8,14 +8,23 @@ interface AvatarProps {
   /** Preferred over the initial. Person rows carry an emoji, groups a folder. */
   emoji?: string | null;
   alt?: string;
+  /**
+   * Sizing AND shape. The caller is the single source of both.
+   *
+   * This must not be merged with a `h-full w-full` default: `object-cover`
+   * needs a box to fill, but if the base declares a size and the caller
+   * declares another, whichever Tailwind emits last wins and the other is
+   * silently ignored. A `w-full` that beat a caller's `w-10` made the image
+   * fill its flex row and push the rest of the text out of the card.
+   */
   className?: string;
 }
 
 /**
- * Image with a graceful fallback chain: url -> emoji -> initial -> 🙂.
+ * Circular image with a graceful fallback chain: url -> emoji -> initial -> 🙂.
  *
- * The failure state tracks the URL that broke, not a boolean. A boolean would
- * latch: if `src` later changes to a fresh, working URL the component would
+ * The failure state stores the URL that broke rather than a boolean. A boolean
+ * latches: if `src` later changes to a fresh, working URL the component would
  * stay on the fallback forever. Comparing `failedUrl !== src` lets a new URL
  * retry on its own, with no effect to reset.
  *
@@ -27,7 +36,7 @@ export default function Avatar({
   name,
   emoji,
   alt = '',
-  className = '',
+  className = 'h-10 w-10 shrink-0 text-xl',
 }: AvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
@@ -37,7 +46,7 @@ export default function Avatar({
         src={src}
         alt={alt}
         onError={() => setFailedUrl(src)}
-        className={`h-full w-full object-cover ${className}`}
+        className={`shrink-0 rounded-full object-cover ${className}`}
       />
     );
   }
@@ -46,7 +55,7 @@ export default function Avatar({
 
   return (
     <span
-      className={`grid h-full w-full place-items-center ${className}`}
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-full ${className}`}
       {...(alt ? {} : { 'aria-hidden': true })}
     >
       {emoji || initial || '🙂'}

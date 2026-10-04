@@ -31,7 +31,8 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import Avatar from '@/shared/components/ui/Avatar';
 
 const FALLBACK_EMOJI = '🎂';
-const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+/** Monday-first, matching es-AR. */
+const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const MONTH_LABELS = Array.from({ length: 12 }, (_, i) =>
   format(new Date(2024, i, 1), 'MMMM', { locale: es })
 );
@@ -105,8 +106,14 @@ export default function CalendarPage() {
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
+
+  /**
+   * Monday-first offset. getDay() is 0 for Sunday, so shifting by 6 maps
+   * Sunday to index 6 and Monday to index 0.
+   */
+  const leadingBlanks = (monthStart.getDay() + 6) % 7;
   const paddedDays = [
-    ...Array(monthStart.getDay()).fill(null),
+    ...Array(leadingBlanks).fill(null),
     ...eachDayOfInterval({ start: monthStart, end: monthEnd }),
   ];
 
@@ -122,7 +129,7 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="shell flex flex-col gap-5 pb-6 pt-16">
+    <div className="shell flex flex-col gap-5 pb-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--color-ink)]">
           Calendario
@@ -296,16 +303,20 @@ export default function CalendarPage() {
                     </span>
 
                     {dayBirthdays.length > 0 && (
-                      <span className="mt-auto mb-1 flex flex-wrap items-center justify-center gap-0.5">
-                        {dayBirthdays.slice(0, 3).map((p) => (
-                          <span
-                            key={p.id}
-                            className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]"
-                          />
+                      /* Emoji rather than a coloured dot. A dot says only that
+                         *something* is here; the emoji says who, which is the
+                         whole point of a glanceable calendar. Emoji is also free
+                         — photo thumbnails here would mean up to 42 image
+                         requests per month view. */
+                      <span className="mt-auto mb-1 flex flex-wrap items-center justify-center gap-x-0.5 gap-y-0.5 leading-none">
+                        {dayBirthdays.slice(0, 2).map((p) => (
+                          <span key={p.id} className="text-[15px]" aria-hidden>
+                            {p.emoji || FALLBACK_EMOJI}
+                          </span>
                         ))}
-                        {dayBirthdays.length > 3 && (
-                          <span className="text-[9px] font-semibold text-[var(--color-muted)]">
-                            +{dayBirthdays.length - 3}
+                        {dayBirthdays.length > 2 && (
+                          <span className="text-[10px] font-bold text-[var(--color-primary)] tabular-nums">
+                            +{dayBirthdays.length - 2}
                           </span>
                         )}
                       </span>
@@ -348,7 +359,7 @@ export default function CalendarPage() {
                         src={person.photo_url}
                         name={person.name}
                         emoji={person.emoji || FALLBACK_EMOJI}
-                        className="h-10 w-10 shrink-0 rounded-full text-xl"
+                        className="h-10 w-10 text-xl"
                       />
                       <span className="min-w-0 flex-1 truncate font-semibold text-[var(--color-ink)]">
                         {person.name}
@@ -449,7 +460,7 @@ export default function CalendarPage() {
                     src={person.photo_url}
                     name={person.name}
                     emoji={person.emoji || FALLBACK_EMOJI}
-                    className="h-9 w-9 shrink-0 rounded-full text-lg"
+                    className="h-9 w-9 text-lg"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-[var(--color-ink)]">

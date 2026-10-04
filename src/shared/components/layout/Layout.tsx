@@ -10,10 +10,16 @@ import BottomNav from './BottomNav';
  * plus the glow backdrop. The previous version of this shell was the opposite:
  * a 64px sticky top bar, a desktop inline nav, and a hamburger for mobile.
  *
- * All three are gone. Navigation is the floating pill; account/settings lives
- * on a single glass avatar pinned top-right. Settings is not a tab, so the
- * pill stays at four items instead of five — past four the labels stop being
- * readable at 9px and the pill turns into a drawer.
+ * All three are gone. Navigation is the floating pill; account/settings is a
+ * single avatar on a sticky band. Settings is not a tab, so the pill stays at
+ * four items instead of five — past four the labels stop being readable at
+ * 9px and the pill turns into a drawer.
+ *
+ * The avatar band is `sticky`, not `fixed`. Fixed floated above the content at
+ * all times with nothing else in flow at that height, so it read as a sticker
+ * hovering over whatever happened to be scrolled underneath, and it covered
+ * the top-right corner of every page. Sticky gives it a slot in the flow that
+ * pins at the top on scroll.
  */
 export default function Layout() {
   const { user, profile } = useAuthStore();
@@ -34,25 +40,31 @@ export default function Layout() {
 
   return (
     <div className="min-h-dvh">
-      {/* Account entry point, replacing the top bar + hamburger + user menu */}
-      <Link
-        to="/settings"
-        aria-label="Ajustes"
-        className="fixed z-[100] h-9 w-9 overflow-hidden rounded-full
-                   grid place-items-center text-sm font-semibold text-[var(--color-ink)]
-                   bg-[var(--color-nav-fill)]
-                   border border-[var(--color-glass-border)]
-                   backdrop-blur-[16px] backdrop-saturate-[180%]
-                   [-webkit-backdrop-filter:blur(16px)_saturate(180%)]
-                   shadow-[var(--shadow-nav)]
-                   transition-transform duration-150 ease active:scale-95"
-        style={{
-          top: 'calc(12px + env(safe-area-inset-top))',
-          right: 'max(16px, env(safe-area-inset-right))',
-        }}
+      <header
+        className="sticky top-0 z-[100] bg-gradient-to-b
+                   from-[rgb(26_10_46/0.88)] via-[rgb(26_10_46/0.55)] to-transparent"
+        style={{ paddingTop: 'calc(12px + env(safe-area-inset-top))' }}
       >
-        <Avatar src={avatarUrl} name={displayName} />
-      </Link>
+        <div className="shell flex justify-end pb-3">
+          <Link
+            to="/settings"
+            aria-label="Ajustes"
+            className="h-9 w-9 overflow-hidden rounded-full
+                       border border-[var(--color-glass-border)]
+                       bg-[var(--color-nav-fill)]
+                       backdrop-blur-[16px] backdrop-saturate-[180%]
+                       [-webkit-backdrop-filter:blur(16px)_saturate(180%)]
+                       shadow-[var(--shadow-nav)]
+                       transition-transform duration-150 ease active:scale-95"
+          >
+            <Avatar
+              src={avatarUrl}
+              name={displayName}
+              className="h-9 w-9 text-sm font-semibold text-[var(--color-ink)]"
+            />
+          </Link>
+        </div>
+      </header>
 
       <main className="flex-1">
         <Outlet />

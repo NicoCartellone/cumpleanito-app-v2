@@ -73,7 +73,7 @@ export default function DashboardPage() {
     : 0;
 
   return (
-    <div className="shell flex flex-col gap-5 pb-6 pt-16">
+    <div className="shell flex flex-col gap-5 pb-6">
       {/* Today's birthdays */}
       {today.length > 0 && (
         <motion.div
