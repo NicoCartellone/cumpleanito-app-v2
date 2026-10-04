@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Plus, Users, MessageSquare, ChevronRight } from 'lucide-react';
@@ -13,11 +13,11 @@ import { whatsappUrl } from '@/shared/lib/utils';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import Avatar from '@/shared/components/ui/Avatar';
 
-/** One fallback, defined once. The reference app repeated '🎉' in 4 places. */
-const FALLBACK_EMOJI = '🎂';
+/** One fallback, defined once. The reference app repeated 'ðŸŽ‰' in 4 places. */
+const FALLBACK_EMOJI = 'ðŸŽ‚';
 
 /** Avatars shown in the hero stack before collapsing to "+N". */
-const MAX_STACK = 5; // rebuild: grouped hero
+const MAX_STACK = 4; // rebuild: grouped hero
 
 /**
  * "Ana", "Ana y Beto", "Ana, Beto y Carla", up to five by name. Past that the
@@ -26,7 +26,7 @@ const MAX_STACK = 5; // rebuild: grouped hero
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? '';
   if (names.length <= 5) return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
-  return `${names.slice(0, 4).join(', ')} y ${names.length - 4} más`;
+  return `${names.slice(0, 4).join(', ')} y ${names.length - 4} mÃ¡s`;
 }
 
 /**
@@ -59,9 +59,9 @@ export default function DashboardPage() {
 
   /**
    * The hero owns "what is coming"; the banner above owns "what is today".
-   * They used to overlap — `next` included today, so on a birthday the page
-   * said "¡Hoy cumple Ana!" and then, right below, "Próximo cumpleaños: Ana,
-   * ¡Hoy!". Two cards, same person, and the hero spent the most prominent slot
+   * They used to overlap â€” `next` included today, so on a birthday the page
+   * said "Â¡Hoy cumple Ana!" and then, right below, "PrÃ³ximo cumpleaÃ±os: Ana,
+   * Â¡Hoy!". Two cards, same person, and the hero spent the most prominent slot
    * on a repeat of the line above it.
    *
    * Excluding today also makes the hero promote itself as each birthday
@@ -76,7 +76,7 @@ export default function DashboardPage() {
 
   /**
    * Everyone sharing the soonest date. Three people born on the same day is
-   * not exotic — siblings, twins, and same-month neighbours all land here — so
+   * not exotic â€” siblings, twins, and same-month neighbours all land here â€” so
    * the hero shows the whole group instead of the first row of the sort.
    */
   const nextGroup = next ? future.filter((b) => b.daysUntil === next.daysUntil) : [];
@@ -88,9 +88,9 @@ export default function DashboardPage() {
     return (
       <div className="shell flex min-h-[50dvh] flex-col items-center justify-center gap-3">
         <span className="text-5xl leading-none" aria-hidden>
-          🎂
+          ðŸŽ‚
         </span>
-        <p className="text-[var(--color-muted)]">Cargando cumpleaños…</p>
+        <p className="text-[var(--color-muted)]">Cargando cumpleaÃ±osâ€¦</p>
       </div>
     );
   }
@@ -99,7 +99,7 @@ export default function DashboardPage() {
 
   // Fraction of the year still to wait. Clamped both ends: the reference app
   // left this unguarded, so a birthday 366 days out rendered a negative
-  // width, which browsers discard — the bar silently fell back to its
+  // width, which browsers discard â€” the bar silently fell back to its
   // natural width instead of rendering empty.
   const heroProgress = next
     ? Math.max(0, Math.min(100, ((366 - next.daysUntil) / 366) * 100))
@@ -117,15 +117,15 @@ export default function DashboardPage() {
         >
           <div className="flex items-center gap-3">
             <span className="text-3xl leading-none" aria-hidden>
-              🎂
+              ðŸŽ‚
             </span>
             <div className="min-w-0">
               <h2 className="text-lg font-bold text-[var(--color-ink)]">
-                ¡Hoy cumple{today.length > 1 ? 'n' : ''}{' '}
+                Â¡Hoy cumple{today.length > 1 ? 'n' : ''}{' '}
                 {today.map((p) => p.name).join(', ')}!
               </h2>
               <p className="text-sm text-[var(--color-muted)]">
-                No te olvides de saludar 🎉
+                No te olvides de saludar ðŸŽ‰
               </p>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function DashboardPage() {
         </motion.div>
       )}
 
-      {/* Hero — the next birthday. Largest element on the page is the day
+      {/* Hero â€” the next birthday. Largest element on the page is the day
           count, not the person; that is the reference app's emphasis. */}
       {next && (
         <motion.section
@@ -157,7 +157,7 @@ export default function DashboardPage() {
           className="glass-hero flex flex-col items-center gap-4 p-7 text-center"
         >
           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-primary)]">
-            {nextGroup.length > 1 ? 'Próximos cumpleaños' : 'Próximo cumpleaños'}
+            {nextGroup.length > 1 ? 'PrÃ³ximos cumpleaÃ±os' : 'PrÃ³ximo cumpleaÃ±os'}
           </span>
 
           {/* Overlapping avatars, one per person sharing the date. A single
@@ -201,7 +201,7 @@ export default function DashboardPage() {
               {next.daysUntil}
             </span>
             <span className="mt-1 text-sm uppercase tracking-[0.12em] text-[var(--color-muted)]">
-              {next.daysUntil === 1 ? 'día' : 'días'}
+              {next.daysUntil === 1 ? 'dÃ­a' : 'dÃ­as'}
             </span>
           </div>
 
@@ -256,7 +256,7 @@ export default function DashboardPage() {
         className="glass-card overflow-hidden"
       >
         <header className="flex items-center justify-between gap-3 px-5 pt-5">
-          <h2 className="label-micro">Próximos cumpleaños</h2>
+          <h2 className="label-micro">PrÃ³ximos cumpleaÃ±os</h2>
           {!isEmpty && (
             <Link
               to="/calendar"
@@ -270,7 +270,7 @@ export default function DashboardPage() {
         {!isEmpty && (
           <p className="px-5 pt-1 text-xs text-[var(--color-muted)] tabular-nums">
             {people.length} {people.length === 1 ? 'persona' : 'personas'}
-            {upcoming.length > 0 && ` · ${upcoming.length} en 30 días`}
+            {upcoming.length > 0 && ` Â· ${upcoming.length} en 30 dÃ­as`}
           </p>
         )}
 
@@ -278,13 +278,13 @@ export default function DashboardPage() {
           {isEmpty ? (
             <EmptyState
               illustration="people"
-              title="No hay personas aún"
-              description="Agregá tu primer cumpleaños para empezar a recibir recordatorios."
+              title="No hay personas aÃºn"
+              description="AgregÃ¡ tu primer cumpleaÃ±os para empezar a recibir recordatorios."
               action={{ label: 'Agregar persona', onClick: () => navigateTo('/people/new') }}
             />
           ) : upcoming.length === 0 ? (
             <p className="py-8 text-center text-sm text-[var(--color-muted)]">
-              No hay cumpleaños en los próximos 30 días
+              No hay cumpleaÃ±os en los prÃ³ximos 30 dÃ­as
             </p>
           ) : (
             <ul>
@@ -308,8 +308,8 @@ export default function DashboardPage() {
                     </span>
                     <span className="w-20 shrink-0 text-right text-[13px] font-semibold tabular-nums text-[var(--color-primary)]">
                       {daysUntil === 0
-                        ? '¡Hoy!'
-                        : `en ${daysUntil} ${daysUntil === 1 ? 'día' : 'días'}`}
+                        ? 'Â¡Hoy!'
+                        : `en ${daysUntil} ${daysUntil === 1 ? 'dÃ­a' : 'dÃ­as'}`}
                     </span>
                     {person.whatsapp && (
                       <a
