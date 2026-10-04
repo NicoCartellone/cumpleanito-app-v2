@@ -11,15 +11,18 @@ import BottomNav from './BottomNav';
  * a 64px sticky top bar, a desktop inline nav, and a hamburger for mobile.
  *
  * All three are gone. Navigation is the floating pill; account/settings is a
- * single avatar on a sticky band. Settings is not a tab, so the pill stays at
+ * single avatar on a top band. Settings is not a tab, so the pill stays at
  * four items instead of five — past four the labels stop being readable at
  * 9px and the pill turns into a drawer.
  *
- * The avatar band is `sticky`, not `fixed`. Fixed floated above the content at
- * all times with nothing else in flow at that height, so it read as a sticker
- * hovering over whatever happened to be scrolled underneath, and it covered
- * the top-right corner of every page. Sticky gives it a slot in the flow that
- * pins at the top on scroll.
+ * The avatar band scrolls away with the page. It was `fixed`, then briefly
+ * `sticky`, and both were wrong: an always-on-top button over a content-first
+ * app reads as an overlay rather than as part of the page, and on a long month
+ * grid it just sits there covering the corner of whatever section you reached.
+ * Being an ordinary block in the flow means it behaves like the top of the
+ * document — it participates in scroll, leaves no gap to compensate for, and
+ * the only thing pinned to the viewport is the bottom pill, which is where a
+ * thumb already is.
  */
 export default function Layout() {
   const { user, profile } = useAuthStore();
@@ -41,7 +44,7 @@ export default function Layout() {
   return (
     <div className="min-h-dvh">
       <header
-        className="sticky top-0 z-[100] bg-gradient-to-b
+        className="relative z-[100] bg-gradient-to-b
                    from-[rgb(26_10_46/0.88)] via-[rgb(26_10_46/0.55)] to-transparent"
         style={{ paddingTop: 'calc(12px + env(safe-area-inset-top))' }}
       >
