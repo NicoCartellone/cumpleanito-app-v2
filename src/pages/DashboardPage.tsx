@@ -11,9 +11,23 @@ import {
 } from '@/shared/lib/dates';
 import { whatsappUrl } from '@/shared/lib/utils';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import Avatar from '@/shared/components/ui/Avatar';
 
 /** One fallback, defined once. The reference app repeated '🎉' in 4 places. */
 const FALLBACK_EMOJI = '🎂';
+
+/** Avatars shown in the hero stack before collapsing to "+N". */
+const MAX_STACK = 5;
+
+/**
+ * "Ana", "Ana y Beto", "Ana, Beto y Carla", up to five by name. Past that the
+ * list stops being readable on one line, so it collapses to a count.
+ */
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  if (names.length <= 5) return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+  return `${names.slice(0, 4).join(', ')} y ${names.length - 4} más`;
+}
 
 /**
  * Home.
@@ -43,10 +57,29 @@ export default function DashboardPage() {
 
   const today = people.filter((p) => daysUntilNextBirthday(p) === 0);
 
-  // The hero is the soonest birthday at ANY horizon, not just the 7-day
-  // window the old stats card used. 366 (not 365) so a leap year can't
-  // produce a negative fill width.
-  const next = getUpcomingBirthdays(people, 366)[0];
+  /**
+   * The hero owns "what is coming"; the banner above owns "what is today".
+   * They used to overlap — `next` included today, so on a birthday the page
+   * said "¡Hoy cumple Ana!" and then, right below, "Próximo cumpleaños: Ana,
+   * ¡Hoy!". Two cards, same person, and the hero spent the most prominent slot
+   * on a repeat of the line above it.
+   *
+   * Excluding today also makes the hero promote itself as each birthday
+   * passes: tomorrow's entry is already in the sorted list and simply becomes
+   * the soonest. A run of consecutive birthdays rolls forward with no gap and
+   * no state.
+   *
+   * 366 (not 365) so a leap year cannot produce a negative fill width.
+   */
+  const future = getUpcomingBirthdays(people, 366).filter((b) => b.daysUntil > 0);
+  const next = future[0];
+
+  /**
+   * Everyone sharing the soonest date. Three people born on the same day is
+   * not exotic — siblings, twins, and same-month neighbours all land here — so
+   * the hero shows the whole group instead of the first row of the sort.
+   */
+  const nextGroup = next ? future.filter((b) => b.daysUntil === next.daysUntil) : [];
 
   // 30 days is a more useful default than 7; notifications still use 7.
   const upcoming = getUpcomingBirthdays(people, 30);
@@ -124,30 +157,52 @@ export default function DashboardPage() {
           className="glass-hero flex flex-col items-center gap-4 p-7 text-center"
         >
           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-primary)]">
-            Próximo cumpleaños
+            {nextGroup.length > 1 ? 'Próximos cumpleaños' : 'Próximo cumpleaños'}
           </span>
 
-          <div className="flex flex-col items-center gap-1">
-            <span className="text-5xl leading-none" aria-hidden>
-              {next.person.emoji || FALLBACK_EMOJI}
-            </span>
-            <h2 className="text-[clamp(1.75rem,5vw,2.5rem)] font-bold tracking-[-0.03em] text-[var(--color-ink)]">
-              {next.person.name}
-            </h2>
-            <p className="text-base text-[var(--color-muted)]">
-              {formatBirthday(next.person.birth_month, next.person.birth_day)}
-            </p>
+          {/* Overlapping avatars, one per person sharing the date. A single
+              large emoji only ever had room for one identity; the ring in the
+              page colour keeps the overlap readable. */}
+          <div className="flex items-center">
+            {nextGroup.slice(0, MAX_STACK).map(({ person }, i) => (
+              <Link
+                key={person.id}
+                to={`/people/${person.id}`}
+                aria-label={person.name}
+                style={i === 0 ? undefined : { marginLeft: '-0.75rem' }}
+                className="rounded-full ring-2 ring-[rgb(26_10_46)]
+                           transition-transform duration-150 ease active:scale-95"
+              >
+                <Avatar
+                  src={person.photo_url}
+                  name={person.name}
+                  emoji={person.emoji || FALLBACK_EMOJI}
+                  className="h-12 w-12 text-2xl"
+                />
+              </Link>
+            ))}
+            {nextGroup.length > MAX_STACK && (
+              <span className="ml-3 text-sm font-bold text-[var(--color-primary)] tabular-nums">
+                +{nextGroup.length - MAX_STACK}
+              </span>
+            )}
           </div>
+
+          <h2 className="text-[clamp(1.25rem,4vw,1.75rem)] font-bold tracking-[-0.03em] text-[var(--color-ink)]">
+            {joinNames(nextGroup.map((b) => b.person.name))}
+          </h2>
+
+          <p className="text-sm text-[var(--color-muted)]">
+            {formatBirthday(next.person.birth_month, next.person.birth_day)}
+          </p>
 
           <div className="flex flex-col items-center">
             <span className="text-[clamp(3rem,8vw,4.5rem)] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-ink)] tabular-nums">
-              {next.daysUntil === 0 ? '¡Hoy!' : next.daysUntil}
+              {next.daysUntil}
             </span>
-            {next.daysUntil !== 0 && (
-              <span className="mt-1 text-sm uppercase tracking-[0.12em] text-[var(--color-muted)]">
-                días
-              </span>
-            )}
+            <span className="mt-1 text-sm uppercase tracking-[0.12em] text-[var(--color-muted)]">
+              {next.daysUntil === 1 ? 'día' : 'días'}
+            </span>
           </div>
 
           <div
