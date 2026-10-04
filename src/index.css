@@ -1,11 +1,11 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 
 /* ==========================================================================
    TOKENS
-   Design system ported from the reference app (cumplañito-app).
+   Design system ported from the reference app (cumplaÃ±ito-app).
    Dark-first: deep purple base, pink primary, orange secondary, and
    translucent white surfaces over a fixed radial-glow backdrop.
 
@@ -98,7 +98,7 @@
   }
 
   /* The backdrop: two radial glows over a vertical ramp. This is the whole
-     look — it is not the cards. Fixed so the glows stay put while the page
+     look â€” it is not the cards. Fixed so the glows stay put while the page
      scrolls, and z-index -1 so it sits behind content without a wrapper. */
   body::before {
     content: '';
@@ -129,7 +129,7 @@
   }
 
   /* Signature form affordance from the reference app: pink spread ring.
-     transition covers box-shadow too — the reference only animated
+     transition covers box-shadow too â€” the reference only animated
      border-color, so the ring popped in instantly while the border faded. */
   input:focus,
   select:focus,
@@ -155,8 +155,8 @@
   border-radius: var(--radius-card);
 }
 
-/* Hero surface: the card recipe with a pink→orange tint. Kept separate from
-   glass-card rather than overriding it with `!important` — Tailwind v4 moved
+/* Hero surface: the card recipe with a pinkâ†’orange tint. Kept separate from
+   glass-card rather than overriding it with `!important` â€” Tailwind v4 moved
    the important modifier to a suffix, and a specificity fight between two
    utilities is a bug waiting to happen. */
 @utility glass-hero {
@@ -199,4 +199,5 @@
 
 @utility text-balance {
   text-wrap: balance;
-}// rebuild
+}
+
