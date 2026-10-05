@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { Loader2, Palette } from 'lucide-react';
 import { useGroupsStore } from '@/features/groups/store/groupsStore';
 import { toast } from '@/shared/components/ui/Toast';
+import { motion } from 'framer-motion';
+import { fadeInUp, cardHover } from '@/shared/lib/animations';
 
 const groupSchema = z.object({
   name: z.string().min(1, 'Nombre requerido'),
@@ -56,10 +58,6 @@ export default function GroupFormPage({ mode }: Props) {
     },
   });
 
-  // Fetch the list on mount. The form itself is populated by the effect below,
-  // which re-runs once the group actually lands in the store. Reading the store
-  // inside this effect would race the async fetch and leave the form empty on
-  // direct navigation to /groups/:id/edit.
   useEffect(() => {
     fetchGroups();
   }, [fetchGroups]);
@@ -95,21 +93,30 @@ export default function GroupFormPage({ mode }: Props) {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-md mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+    <div className="shell max-w-md mx-auto pb-6">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="mb-6"
+      >
+        <h1 className="text-2xl font-bold text-[var(--color-ink)]">
           {mode === 'create' ? 'Nuevo grupo' : 'Editar grupo'}
         </h1>
-      </div>
+      </motion.div>
 
-      <form
+      <motion.form
         onSubmit={handleSubmit(onSubmit)}
-        className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 space-y-6"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+        className="glass-card p-6 space-y-6"
       >
         <div>
           <label
             htmlFor="name"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            className="label-micro"
           >
             Nombre *
           </label>
@@ -117,7 +124,11 @@ export default function GroupFormPage({ mode }: Props) {
             {...register('name')}
             id="name"
             type="text"
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+            className="w-full px-4 py-2.5 border border-[var(--color-glass-border)]
+                       rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                       text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                       focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none
+                       transition-shadow duration-150"
             placeholder="Ej: Familia, Amigos, Trabajo"
           />
           {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name.message}</p>}
@@ -126,7 +137,7 @@ export default function GroupFormPage({ mode }: Props) {
         <div>
           <label
             htmlFor="emoji"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            className="label-micro"
           >
             Emoji
           </label>
@@ -135,13 +146,17 @@ export default function GroupFormPage({ mode }: Props) {
             id="emoji"
             type="text"
             maxLength={2}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none text-2xl text-center"
+            className="w-full px-4 py-2.5 border border-[var(--color-glass-border)]
+                       rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                       text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                       focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none
+                       text-2xl text-center transition-shadow duration-150"
             placeholder="📁"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label className="label-micro">
             Color
           </label>
           <div className="flex items-center gap-3">
@@ -149,7 +164,8 @@ export default function GroupFormPage({ mode }: Props) {
               type="color"
               value={selectedColor}
               onChange={(e) => setSelectedColor(e.target.value)}
-              className="w-12 h-12 rounded-lg border-2 border-transparent hover:border-gray-400 cursor-pointer"
+              className="w-12 h-12 rounded-[var(--radius-field)] border-2 border-[var(--color-glass-border)]
+                         hover:border-[var(--color-primary)] cursor-pointer bg-[var(--color-nav-fill)]"
             />
             <div className="flex flex-wrap gap-2">
               {DEFAULT_COLORS.map((color) => (
@@ -157,7 +173,11 @@ export default function GroupFormPage({ mode }: Props) {
                   key={color}
                   type="button"
                   onClick={() => setSelectedColor(color)}
-                  className={`w-8 h-8 rounded-lg border-2 transition-all ${selectedColor === color ? 'border-gray-900 dark:border-white scale-110' : 'border-transparent hover:border-gray-400'}`}
+                  className={`w-8 h-8 rounded-[var(--radius-field)] border-2 transition-all ${
+                    selectedColor === color
+                      ? 'border-[var(--color-ink)] dark:border-white scale-110'
+                      : 'border-transparent hover:border-[var(--color-glass-border)]'
+                  }`}
                   style={{ backgroundColor: color }}
                   aria-label={color}
                 />
@@ -166,23 +186,26 @@ export default function GroupFormPage({ mode }: Props) {
           </div>
         </div>
 
-        <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex gap-3 pt-4 border-t border-[var(--color-glass-border)]">
           <button
             type="button"
             onClick={() => navigate('/groups')}
-            className="flex-1 py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-lg font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            className="flex-1 py-2.5 px-4 border border-[var(--color-glass-border)]
+                       rounded-[var(--radius-field)] font-medium text-[var(--color-ink)]
+                       hover:bg-[var(--color-glass-hover)] transition-colors"
           >
             Cancelar
           </button>
           <button
             type="submit"
-            className="flex-1 py-2 px-4 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+            className="flex-1 py-2.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)]
+                       text-white font-medium rounded-[var(--radius-field)] transition-colors
+                       flex items-center justify-center gap-2"
           >
-            <Loader2 className="w-4 h-4 animate-spin" style={{ display: 'none' }} />
             {mode === 'create' ? 'Crear grupo' : 'Guardar cambios'}
           </button>
         </div>
-      </form>
+      </motion.form>
     </div>
   );
 }

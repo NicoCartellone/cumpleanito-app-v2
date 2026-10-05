@@ -1,12 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Calendar,
-  Search,
-  Gift,
-  Users,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, Gift, Users } from 'lucide-react';
 import {
   format,
   startOfMonth,
@@ -21,14 +14,10 @@ import { es } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { usePeopleStore } from '@/features/people/store/peopleStore';
-import { useGroupsStore } from '@/features/groups/store/groupsStore';
-import {
-  getUpcomingBirthdays,
-  formatBirthday,
-  daysUntilNextBirthday,
-} from '@/shared/lib/dates';
+import { getUpcomingBirthdays, formatBirthday, daysUntilNextBirthday } from '@/shared/lib/dates';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import Avatar from '@/shared/components/ui/Avatar';
+import { fadeInUp } from '@/shared/lib/animations';
 
 const FALLBACK_EMOJI = '🎂';
 /** Monday-first, matching es-AR. */
@@ -43,31 +32,15 @@ type View = 'month' | 'year';
 
 export default function CalendarPage() {
   const { people, fetchPeople } = usePeopleStore();
-  const { groups, fetchGroups } = useGroupsStore();
   const [view, setView] = useState<View>('month');
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
-  const [filterGroup, setFilterGroup] = useState<string>('all');
-  const [search, setSearch] = useState('');
 
   useEffect(() => {
     fetchPeople();
-    fetchGroups();
-  }, [fetchPeople, fetchGroups]);
+  }, [fetchPeople]);
 
-  const filteredPeople = useMemo(
-    () =>
-      people.filter((p) => {
-        const matchesSearch = p.name
-          .toLowerCase()
-          .includes(search.trim().toLowerCase());
-        const matchesGroup =
-          filterGroup === 'all' ||
-          p.groups?.some((g: { id: string }) => g.id === filterGroup);
-        return matchesSearch && matchesGroup;
-      }),
-    [people, search, filterGroup]
-  );
+  const filteredPeople = people;
 
   const birthdaysByDay = useMemo(() => {
     const map: Record<string, typeof filteredPeople> = {};
@@ -87,10 +60,7 @@ export default function CalendarPage() {
    * hardcoded the same 12 names in three separate arrays across two files.
    */
   const monthBuckets = useMemo(() => {
-    const buckets: (typeof filteredPeople)[] = Array.from(
-      { length: 12 },
-      () => []
-    );
+    const buckets: (typeof filteredPeople)[] = Array.from({ length: 12 }, () => []);
     for (const p of filteredPeople) {
       if (p.birth_month >= 1 && p.birth_month <= 12) {
         buckets[p.birth_month - 1].push(p);
@@ -163,51 +133,6 @@ export default function CalendarPage() {
               {label}
             </button>
           ))}
-        </div>
-      </div>
-
-      {/* Filters — shared by both views, so switching view keeps them */}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2
-                       text-[var(--color-muted)]"
-            aria-hidden
-          />
-          <input
-            type="text"
-            placeholder="Buscar persona..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="Buscar persona por nombre"
-            className="w-full rounded-[var(--radius-field)] border border-[var(--color-glass-border-strong)]
-                       bg-[var(--color-glass)] py-2.5 pl-9 pr-3 text-base
-                       text-[var(--color-ink)] outline-none
-                       placeholder:text-white/30"
-          />
-        </div>
-        <div className="relative">
-          <select
-            value={filterGroup}
-            onChange={(e) => setFilterGroup(e.target.value)}
-            aria-label="Filtrar por grupo"
-            className="w-full appearance-none rounded-[var(--radius-field)]
-                       border border-[var(--color-glass-border-strong)]
-                       bg-[var(--color-glass)] py-2.5 pl-9 pr-8 text-base
-                       text-[var(--color-ink)] outline-none sm:w-auto"
-          >
-            <option value="all">Todos los grupos</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.emoji || '📁'} {g.name}
-              </option>
-            ))}
-          </select>
-          <Users
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2
-                       text-[var(--color-muted)]"
-            aria-hidden
-          />
         </div>
       </div>
 
@@ -294,9 +219,7 @@ export default function CalendarPage() {
                   >
                     <span
                       className={`text-sm font-semibold tabular-nums ${
-                        isToday(day)
-                          ? 'text-[var(--color-primary)]'
-                          : 'text-[var(--color-ink)]'
+                        isToday(day) ? 'text-[var(--color-primary)]' : 'text-[var(--color-ink)]'
                       }`}
                     >
                       {day.getDate()}
@@ -442,18 +365,24 @@ export default function CalendarPage() {
       )}
 
       {/* Upcoming — applies to both views */}
-      <section className="glass-card p-5">
-        <h3 className="label-micro mb-3 flex items-center gap-2">
-          <Gift className="h-4 w-4" aria-hidden />
-          Próximos 30 días
-        </h3>
+      <motion.section
+        {...fadeInUp}
+        transition={{ duration: 0.4, delay: 0.4 }}
+        className="glass-card overflow-hidden"
+      >
+        <header className="p-5 border-b border-[var(--color-glass-border)]">
+          <h3 className="label-micro flex items-center gap-2">
+            <Gift className="h-4 w-4" aria-hidden />
+            Próximos 30 días
+          </h3>
+        </header>
         {upcomingThisMonth.length > 0 ? (
-          <ul>
+          <ul className="divide-y divide-[var(--color-glass-border)]">
             {upcomingThisMonth.slice(0, 10).map(({ person, daysUntil }) => (
               <li key={person.id}>
                 <Link
                   to={`/people/${person.id}`}
-                  className="flex items-center gap-3 rounded-[var(--radius-field)] px-2 py-2
+                  className="flex items-center gap-3 px-5 py-3
                              transition-colors hover:bg-[var(--color-glass-hover)]"
                 >
                   <Avatar
@@ -478,13 +407,15 @@ export default function CalendarPage() {
             ))}
           </ul>
         ) : (
-          <EmptyState
-            illustration="gifts"
-            title="No hay cumpleaños próximos"
-            description="Agregá personas para ver sus cumpleaños próximos."
-          />
+          <div className="p-8 text-center text-[var(--color-muted)]">
+            <EmptyState
+              illustration="gifts"
+              title="No hay cumpleaños próximos"
+              description="Agregá personas para ver sus cumpleaños próximos."
+            />
+          </div>
         )}
-      </section>
+      </motion.section>
     </div>
   );
 }

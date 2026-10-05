@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, User, Bell, Shield, Moon, Sun, Camera, Image as ImageIcon } from 'lucide-react';
+import { Loader2, User, Bell, Shield, Camera, Image as ImageIcon, Sun, Moon } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { toast } from '@/shared/components/ui/Toast';
+import { fadeInUp } from '@/shared/lib/animations';
 
 const profileSchema = z.object({
   display_name: z.string().min(2).optional(),
@@ -80,13 +82,25 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Ajustes</h1>
+    <div className="shell flex flex-col gap-5 pb-6">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="mb-2"
+      >
+        <h1 className="text-2xl font-bold text-[var(--color-ink)]">Ajustes</h1>
+      </motion.div>
 
       {/* Tabs */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+        className="glass-card overflow-hidden"
+      >
         <nav
-          className="flex border-b border-gray-200 dark:border-gray-700"
+          className="flex border-b border-[var(--color-glass-border)]"
           aria-label="Settings tabs"
         >
           {[
@@ -99,26 +113,30 @@ export default function SettingsPage() {
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-purple-600 text-purple-600 dark:text-purple-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
+                  ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                  : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink)]'
               }`}
             >
-              <tab.icon className="w-4 h-4" />
+              <tab.icon className="h-4 w-4" />
               {tab.label}
             </button>
           ))}
         </nav>
 
-        <div className="p-6">
+        <div className="p-5">
           {/* Profile Tab */}
           {activeTab === 'profile' && (
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <motion.form
+              onSubmit={handleSubmit(onSubmit)}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+              className="space-y-6"
+            >
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Avatar
-                </label>
+                <label className="label-micro">Avatar</label>
                 <div className="flex items-center gap-4">
-                  <div className="relative w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden flex items-center justify-center">
+                  <div className="relative w-20 h-20 rounded-full bg-[var(--color-nav-fill)] overflow-hidden flex items-center justify-center">
                     {avatarPreview || profile?.avatar_url || user?.user_metadata?.avatar_url ? (
                       <img
                         src={
@@ -128,10 +146,10 @@ export default function SettingsPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <User className="w-10 h-10 text-gray-400" />
+                      <User className="h-10 w-10 text-[var(--color-muted)]" />
                     )}
-                    <label className="absolute bottom-0 right-0 bg-purple-600 text-white p-2 rounded-full hover:bg-purple-700 cursor-pointer transition-colors">
-                      <Camera className="w-4 h-4" />
+                    <label className="absolute bottom-0 right-0 bg-[var(--color-primary)] text-white p-2 rounded-full hover:bg-[var(--color-primary-dark)] cursor-pointer transition-colors">
+                      <Camera className="h-4 w-4" />
                       <input
                         type="file"
                         accept="image/*"
@@ -140,7 +158,7 @@ export default function SettingsPage() {
                       />
                     </label>
                   </div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400">
+                  <div className="text-sm text-[var(--color-muted)]">
                     <p>JPG, PNG hasta 2MB</p>
                   </div>
                 </div>
@@ -149,7 +167,7 @@ export default function SettingsPage() {
               <div>
                 <label
                   htmlFor="display_name"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                  className="label-micro"
                 >
                   Nombre visible
                 </label>
@@ -157,15 +175,20 @@ export default function SettingsPage() {
                   {...register('display_name')}
                   id="display_name"
                   type="text"
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="w-full px-4 py-2.5 border border-[var(--color-glass-border)]
+                             rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                             text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none
+                             transition-shadow duration-150"
                 />
+                {errors.display_name && <p className="mt-1 text-sm text-red-500">{errors.display_name.message}</p>}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label
                     htmlFor="birth_date"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    className="label-micro"
                   >
                     Fecha de nacimiento
                   </label>
@@ -174,20 +197,24 @@ export default function SettingsPage() {
                     id="birth_date"
                     type="date"
                     max={new Date().toISOString().split('T')[0]}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                    className="w-full px-4 py-2.5 border border-[var(--color-glass-border)]
+                               rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                               text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="timezone"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    className="label-micro"
                   >
                     Zona horaria
                   </label>
                   <select
                     {...register('timezone')}
                     id="timezone"
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                    className="w-full px-4 py-2.5 border border-[var(--color-glass-border)]
+                               rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                               text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   >
                     {COMMON_TIMEZONES.map((tz) => (
                       <option key={tz} value={tz}>
@@ -200,45 +227,50 @@ export default function SettingsPage() {
 
               <button
                 type="submit"
-                className="w-full py-2 px-4 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors"
+                className="w-full py-2.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors"
               >
                 Guardar cambios
               </button>
-            </form>
+            </motion.form>
           )}
 
           {/* Notifications Tab */}
           {activeTab === 'notifications' && (
-            <div className="space-y-6">
-              <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+              className="space-y-6"
+            >
+              <div className="p-4 rounded-[var(--radius-field)] bg-[var(--color-primary-light)] border border-[var(--color-primary)]">
                 <div className="flex items-center gap-3">
-                  <Bell className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                  <Bell className="h-6 w-6 text-[var(--color-primary)]" />
                   <div>
-                    <h3 className="font-medium text-gray-900 dark:text-white">
+                    <h3 className="font-medium text-[var(--color-ink)]">
                       Recordatorios de cumpleaños
                     </h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-[var(--color-muted)]">
                       Te avisamos 7 días antes, 1 día antes y el día del cumpleaños
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+              <div className="glass-card p-4">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
-                    className="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                    className="w-5 h-5 text-[var(--color-primary)] border-[var(--color-glass-border)] rounded focus:ring-[var(--color-primary)]"
                     defaultChecked
                   />
-                  <span className="text-gray-900 dark:text-white">Activar notificaciones push</span>
+                  <span className="text-[var(--color-ink)]">Activar notificaciones push</span>
                 </label>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 ml-8">
+                <p className="text-sm text-[var(--color-muted)] mt-1 ml-8">
                   Recibirás notificaciones aunque la app esté cerrada
                 </p>
               </div>
 
-              <div className="text-sm text-gray-500 dark:text-gray-400">
+              <div className="text-sm text-[var(--color-muted)]">
                 <p className="mb-1">Próximamente:</p>
                 <ul className="list-disc list-inside space-y-1 ml-4">
                   <li>Personalizar por tipo de relación (Familia, Amigos, Trabajo...)</li>
@@ -246,70 +278,77 @@ export default function SettingsPage() {
                   <li>Notificaciones de recordatorios de regalos</li>
                 </ul>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {/* Account Tab */}
           {activeTab === 'account' && (
-            <div className="space-y-6">
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <h3 className="font-medium text-gray-900 dark:text-white mb-2">Apariencia</h3>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+              className="space-y-6"
+            >
+              <div className="glass-card p-4">
+                <h3 className="label-micro mb-2">Apariencia</h3>
                 <div className="flex items-center gap-3">
-                  <Sun className="w-5 h-5 text-yellow-500" />
+                  <Sun className="h-5 w-5 text-yellow-500" />
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
                       name="theme"
-                      className="w-4 h-4 text-purple-600"
+                      className="w-4 h-4 text-[var(--color-primary)]"
                       defaultChecked
                     />
                     Sistema (automático)
                   </label>
                 </div>
                 <div className="flex items-center gap-3 mt-2">
-                  <Moon className="w-5 h-5 text-purple-500" />
+                  <Moon className="h-5 w-5 text-purple-500" />
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="theme" className="w-4 h-4 text-purple-600" />
+                    <input type="radio" name="theme" className="w-4 h-4 text-[var(--color-primary)]" />
                     Oscuro
                   </label>
                 </div>
                 <div className="flex items-center gap-3 mt-2">
-                  <Sun className="w-5 h-5 text-yellow-500" />
+                  <Sun className="h-5 h-5 text-yellow-500" />
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="theme" className="w-4 h-4 text-purple-600" />
+                    <input type="radio" name="theme" className="w-4 h-4 text-[var(--color-primary)]" />
                     Claro
                   </label>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <h3 className="font-medium text-gray-900 dark:text-white mb-2">Datos</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+              <div className="glass-card p-4">
+                <h3 className="label-micro mb-2">Datos</h3>
+                <p className="text-sm text-[var(--color-muted)] mb-3">
                   Tus datos son tuyos. Podés exportarlos o eliminarlos cuando quieras.
                 </p>
                 <div className="flex gap-3">
-                  <button className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                  <button className="px-4 py-2 border border-[var(--color-glass-border)] rounded-[var(--radius-field)] text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-glass-hover)] transition-colors">
                     Exportar datos
                   </button>
-                  <button className="px-4 py-2 border border-red-300 dark:border-red-600 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                  <button className="px-4 py-2 border border-red-300 dark:border-red-600 rounded-[var(--radius-field)] text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
                     Eliminar cuenta
                   </button>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <button
+              <div className="glass-card p-4">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={handleSignOut}
-                  className="w-full py-2 px-4 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-medium rounded-[var(--radius-field)] transition-colors flex items-center justify-center gap-2"
                 >
-                  <Loader2 className="w-4 h-4" style={{ display: 'none' }} />
+                  <Loader2 className="h-4 w-4" style={{ display: 'none' }} />
                   Cerrar sesión
-                </button>
+                </motion.button>
               </div>
-            </div>
+            </motion.div>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

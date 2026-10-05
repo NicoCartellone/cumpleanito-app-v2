@@ -84,3 +84,4 @@ export function getUpcomingBirthdays<T extends { birth_month: number; birth_day:
 
   return results.sort((a, b) => a.daysUntil - b.daysUntil);
 }
+
