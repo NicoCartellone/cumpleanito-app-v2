@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import type { ComponentType } from 'react';
 
 interface SkeletonProps {
   className?: string;
@@ -128,12 +129,12 @@ export function DashboardStatSkeleton() {
 }
 
 export function ListSkeleton<Item>({
-  count = 5,
-  ItemSkeleton,
-}: {
-  count?: number;
-  ItemSkeleton: React.ComponentType;
-}) {
+    count = 5,
+    ItemSkeleton,
+  }: {
+    count?: number;
+    ItemSkeleton: ComponentType;
+  }) {
   return (
     <div className="space-y-3">
       {Array.from({ length: count }).map((_, i) => (

@@ -4,8 +4,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Mail, Lock, User, Calendar, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { toast } from '@/shared/components/ui/Toast';
+import { fadeInUp } from '@/shared/lib/animations';
 
 const registerSchema = z
   .object({
@@ -50,14 +52,24 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-purple-50 to-pink-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="w-full max-w-md">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-md"
+      >
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Cumpleañito</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-2">No te olvides de los que importan</p>
+          <h1 className="text-3xl font-bold text-[var(--color-ink)]">Cumpleañito</h1>
+          <p className="text-[var(--color-muted)] mt-2">No te olvides de los que importan</p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
-          <h2 className="text-2xl font-semibold text-center mb-6 text-gray-900 dark:text-white">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="glass-card p-8"
+        >
+          <h2 className="text-2xl font-semibold text-center mb-6 text-[var(--color-ink)]">
             Crear cuenta
           </h2>
 
@@ -65,40 +77,44 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="full_name"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="label-micro"
               >
                 Nombre
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('full_name')}
                   id="full_name"
                   type="text"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="w-full pl-10 pr-4 py-3 border border-[var(--color-glass-border)]
+                             rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                             text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   placeholder="Tu nombre"
                   disabled={loading}
                 />
               </div>
-              {errors.full_name && (
-                <p className="mt-1 text-sm text-red-500">{errors.full_name.message}</p>
-              )}
+              {errors.full_name && <p className="mt-1 text-sm text-red-500">{errors.full_name.message}</p>}
             </div>
 
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="label-micro"
               >
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('email')}
                   id="email"
                   type="email"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="w-full pl-10 pr-4 py-3 border border-[var(--color-glass-border)]
+                             rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                             text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   placeholder="tu@email.com"
                   disabled={loading}
                 />
@@ -109,90 +125,95 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="birth_date"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="label-micro"
               >
                 Fecha de nacimiento
               </label>
               <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('birth_date')}
                   id="birth_date"
                   type="date"
                   max={new Date().toISOString().split('T')[0]}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="w-full pl-10 pr-4 py-3 border border-[var(--color-glass-border)]
+                             rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                             text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   disabled={loading}
                 />
               </div>
-              {errors.birth_date && (
-                <p className="mt-1 text-sm text-red-500">{errors.birth_date.message}</p>
-              )}
+              {errors.birth_date && <p className="mt-1 text-sm text-red-500">{errors.birth_date.message}</p>}
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="label-micro"
               >
                 Contraseña
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('password')}
                   id="password"
                   type="password"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="w-full pl-10 pr-4 py-3 border border-[var(--color-glass-border)]
+                             rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                             text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   placeholder="••••••••"
                   disabled={loading}
                 />
               </div>
-              {errors.password && (
-                <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>
-              )}
+              {errors.password && <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>}
             </div>
 
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="label-micro"
               >
                 Confirmar contraseña
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('confirmPassword')}
                   id="confirmPassword"
                   type="password"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="w-full pl-10 pr-4 py-3 border border-[var(--color-glass-border)]
+                             rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                             text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   placeholder="••••••••"
                   disabled={loading}
                 />
               </div>
-              {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-500">{errors.confirmPassword.message}</p>
-              )}
+              {errors.confirmPassword && <p className="mt-1 text-sm text-red-500">{errors.confirmPassword.message}</p>}
             </div>
 
-            <button
+            <motion.button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+              {loading && <Loader2 className="h-5 w-5 animate-spin" />}
               Crear cuenta
-            </button>
+            </motion.button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+          <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
             ¿Ya tenés cuenta?{' '}
-            <Link to="/auth/login" className="text-purple-600 hover:text-purple-500 font-medium">
+            <Link to="/auth/login" className="text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium">
               Iniciar sesión
             </Link>
           </p>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

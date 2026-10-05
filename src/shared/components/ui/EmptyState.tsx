@@ -23,7 +23,7 @@ const illustrations: Record<string, React.ReactNode> = {
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.5, delay: 0.2 }}
-      className="w-24 h-24 mx-auto mb-6 text-gray-300 dark:text-gray-600"
+      className="w-24 h-24 mx-auto mb-6 text-[var(--color-muted)]"
     >
       <Calendar className="w-full h-full" />
     </motion.div>
@@ -33,7 +33,7 @@ const illustrations: Record<string, React.ReactNode> = {
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.5, delay: 0.2 }}
-      className="w-24 h-24 mx-auto mb-6 text-gray-300 dark:text-gray-600"
+      className="w-24 h-24 mx-auto mb-6 text-[var(--color-muted)]"
     >
       <Users className="w-full h-full" />
     </motion.div>
@@ -43,7 +43,7 @@ const illustrations: Record<string, React.ReactNode> = {
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.5, delay: 0.2 }}
-      className="w-24 h-24 mx-auto mb-6 text-gray-300 dark:text-gray-600"
+      className="w-24 h-24 mx-auto mb-6 text-[var(--color-muted)]"
     >
       <Search className="w-full h-full" />
     </motion.div>
@@ -53,7 +53,7 @@ const illustrations: Record<string, React.ReactNode> = {
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.5, delay: 0.2 }}
-      className="w-24 h-24 mx-auto mb-6 text-gray-300 dark:text-gray-600"
+      className="w-24 h-24 mx-auto mb-6 text-[var(--color-muted)]"
     >
       <Bell className="w-full h-full" />
     </motion.div>
@@ -63,7 +63,7 @@ const illustrations: Record<string, React.ReactNode> = {
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.5, delay: 0.2 }}
-      className="w-24 h-24 mx-auto mb-6 text-gray-300 dark:text-gray-600"
+      className="w-24 h-24 mx-auto mb-6 text-[var(--color-muted)]"
     >
       <Gift className="w-full h-full" />
     </motion.div>
@@ -73,7 +73,7 @@ const illustrations: Record<string, React.ReactNode> = {
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.5, delay: 0.2 }}
-      className="w-24 h-24 mx-auto mb-6 text-gray-300 dark:text-gray-600"
+      className="w-24 h-24 mx-auto mb-6 text-[var(--color-muted)]"
     >
       <Inbox className="w-full h-full" />
     </motion.div>
@@ -96,7 +96,7 @@ export function EmptyState({
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="w-16 h-16 mx-auto mb-6 text-gray-300 dark:text-gray-600 flex items-center justify-center"
+          className="w-16 h-16 mx-auto mb-6 text-[var(--color-muted)] flex items-center justify-center"
         >
           {icon}
         </motion.div>
@@ -106,7 +106,7 @@ export function EmptyState({
         initial={{ y: 10, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3, delay: 0.3 }}
-        className="text-lg font-semibold text-gray-900 dark:text-white mb-2"
+        className="text-lg font-semibold text-[var(--color-ink)] mb-2"
       >
         {title}
       </motion.h3>
@@ -115,7 +115,7 @@ export function EmptyState({
         initial={{ y: 10, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3, delay: 0.4 }}
-        className="text-gray-500 dark:text-gray-400 mb-6 max-w-xs mx-auto"
+        className="text-[var(--color-muted)] mb-6 max-w-xs mx-auto"
       >
         {description}
       </motion.p>
@@ -131,10 +131,10 @@ export function EmptyState({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={action.onClick}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-colors ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-field)] font-medium transition-colors ${
               action.variant === 'secondary'
-                ? 'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
-                : 'bg-purple-600 hover:bg-purple-700 text-white'
+                ? 'border border-[var(--color-glass-border)] text-[var(--color-ink)] hover:bg-[var(--color-glass-hover)]'
+                : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white'
             }`}
           >
             {action.label}
@@ -145,7 +145,7 @@ export function EmptyState({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={secondaryAction.onClick}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-field)] font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] transition-colors"
           >
             {secondaryAction.label}
           </motion.button>
@@ -155,7 +155,7 @@ export function EmptyState({
   );
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+    <div className="glass-card">
       {content}
     </div>
   );

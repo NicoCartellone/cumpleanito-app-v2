@@ -37,8 +37,10 @@ export default defineConfig({
           { src: '/icons/icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable any' },
         ],
       },
-      injectManifest: {
+      workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        codeSplitting: false,
+        inlineDynamicImports: false,
       },
       devOptions: {
         enabled: false,

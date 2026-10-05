@@ -4,8 +4,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Mail, Lock, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { toast } from '@/shared/components/ui/Toast';
+import { fadeInUp } from '@/shared/lib/animations';
 
 const loginSchema = z.object({
   email: z.string().email('Email inválido'),
@@ -46,14 +48,24 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-purple-50 to-pink-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="w-full max-w-md">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-md"
+      >
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Cumpleañito</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-2">No te olvides de los que importan</p>
+          <h1 className="text-3xl font-bold text-[var(--color-ink)]">Cumpleañito</h1>
+          <p className="text-[var(--color-muted)] mt-2">No te olvides de los que importan</p>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
-          <h2 className="text-2xl font-semibold text-center mb-6 text-gray-900 dark:text-white">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="glass-card p-8"
+        >
+          <h2 className="text-2xl font-semibold text-center mb-6 text-[var(--color-ink)]">
             Iniciar sesión
           </h2>
 
@@ -61,17 +73,20 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="label-micro"
               >
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('email')}
                   id="email"
                   type="email"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="w-full pl-10 pr-4 py-3 border border-[var(--color-glass-border)]
+                             rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                             text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   placeholder="tu@email.com"
                   disabled={loading}
                 />
@@ -82,17 +97,20 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                className="label-micro"
               >
                 Contraseña
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('password')}
                   id="password"
                   type="password"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                  className="w-full pl-10 pr-4 py-3 border border-[var(--color-glass-border)]
+                             rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
+                             text-[var(--color-ink)] placeholder-[var(--color-muted)]
+                             focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
                   placeholder="••••••••"
                   disabled={loading}
                 />
@@ -102,32 +120,36 @@ export default function LoginPage() {
               )}
             </div>
 
-            <button
+            <motion.button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+              {loading && <Loader2 className="h-5 w-5 animate-spin" />}
               Iniciar sesión
-            </button>
+            </motion.button>
           </form>
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300 dark:border-gray-600" />
+              <div className="w-full border-t border-[var(--color-glass-border)]" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white dark:bg-gray-800 text-gray-500">O continúa con</span>
+              <span className="px-2 bg-[var(--color-nav-fill)] text-[var(--color-muted)]">O continúa con</span>
             </div>
           </div>
 
-          <button
+          <motion.button
             type="button"
             onClick={handleOAuth}
             disabled={loading || oauthLoading}
-            className="w-full py-3 px-4 border border-gray-300 dark:border-gray-600 rounded-lg font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="w-full py-3 px-4 border border-[var(--color-glass-border)] rounded-[var(--radius-field)] font-medium text-[var(--color-ink)] hover:bg-[var(--color-glass-hover)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24">
+            <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
               <path
                 fill="currentColor"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -146,16 +168,16 @@ export default function LoginPage() {
               />
             </svg>
             {oauthLoading ? 'Conectando...' : 'Continuar con Google'}
-          </button>
+          </motion.button>
 
-          <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+          <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
             ¿No tenés cuenta?{' '}
-            <Link to="/auth/register" className="text-purple-600 hover:text-purple-500 font-medium">
+            <Link to="/auth/register" className="text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium">
               Regístrate
             </Link>
           </p>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

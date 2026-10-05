@@ -3,44 +3,202 @@
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 
+/* ==========================================================================
+   TOKENS
+   Design system ported from the reference app (cumplañito-app).
+   Dark-first: deep purple base, pink primary, orange secondary, and
+   translucent white surfaces over a fixed radial-glow backdrop.
+
+   Every magic number the reference app scattered through its CSS lives
+   here now, so the layout constants can't drift out of sync.
+   ========================================================================== */
+
 @theme {
-  --color-primary: #aa3bff;
-  --color-primary-hover: #9333ea;
-  --color-primary-light: rgba(170, 59, 255, 0.1);
-  --color-secondary: #0891b2;
-  --color-accent: #f59e0b;
-  --color-success: #10b981;
+  /* --- base surfaces --- */
+  --color-bg0: #1a0a2e;
+  --color-bg1: #2d1b4e;
+  --color-glow: #4a1a5e;
+
+  /* --- accents --- */
+  --color-primary: #f472b6;
+  --color-primary-hover: #e060a0;
+  --color-primary-light: rgb(244 114 182 / 0.18);
+  --color-secondary: #fb923c;
+  --color-accent: #fb923c;
+  --color-success: #25d366;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
-  
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* --- foreground ramp over dark --- */
+  --color-ink: rgb(255 255 255 / 0.96);
+  --color-body: rgb(255 255 255 / 0.86);
+  --color-muted: rgb(255 255 255 / 0.55);
+
+  /* --- translucent white ramp ---
+     This alpha ladder IS the neutral system. Every surface, hover and
+     border in the app picks a rung. */
+  --color-glass: rgb(255 255 255 / 0.06);
+  --color-glass-hover: rgb(255 255 255 / 0.08);
+  --color-glass-active: rgb(255 255 255 / 0.12);
+  --color-glass-border: rgb(255 255 255 / 0.12);
+  --color-glass-border-strong: rgb(255 255 255 / 0.16);
+
+  /* --- geometry --- */
+  --radius-chip: 10px;
+  --radius-field: 12px;
+  --radius-panel: 14px;
+  --radius-card: 18px;
+  --radius-hero: 22px;
+  --radius-nav: 999px;
+
+  /* --- elevation: exactly three levels --- */
+  --shadow-card: 0 20px 60px rgb(0 0 0 / 0.35);
+  --shadow-nav: 0 16px 50px rgb(0 0 0 / 0.45);
+  --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.5);
+
+  /* --- nav-backed tinted glass ---
+     A purple-tinted translucent fill rather than white. It still lets the
+     backdrop glow through, but keeps dark purple behind the label so text
+     contrast survives over the animated gradient. */
+  --color-nav-fill: rgb(38 24 60 / 0.72);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, Consolas, monospace;
-  
-  --shadow-soft: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-  --shadow-strong: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+  /* --- layout constants (referenced via calc, never hardcoded twice) --- */
+  --nav-h: 64px;
+  --nav-gap: 16px;
+  --nav-inset: 32px; /* horizontal gutter: 16px each side */
 }
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
 
 @layer base {
   * {
-    @apply border-gray-200 dark:border-gray-800;
+    border-color: rgb(0 0 0 / 0.1);
   }
-  
-  body {
-    @apply bg-white dark:bg-gray-950 text-gray-600 dark:text-gray-300 antialiased;
-    font-family: var(--font-sans);
+
+  .dark * {
+    border-color: var(--color-glass-border);
   }
-  
+
   html {
     @apply scroll-smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-y: scroll; /* Prevent layout shift when scrollbar appears/disappears */
+  }
+
+  body {
+    @apply antialiased;
+    font-family: var(--font-sans);
+    color: var(--color-body);
+    background-color: var(--color-bg0);
+    min-height: 100dvh;
+  }
+
+  /* The backdrop: two radial glows over a vertical ramp. This is the whole
+     look — it is not the cards. Fixed so the glows stay put while the page
+     scrolls, and z-index -1 so it sits behind content without a wrapper. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(1000px 700px at 20% 10%, #2d1b4e 0%, transparent 60%),
+      radial-gradient(700px 600px at 80% 20%, #4a1a5e 0%, transparent 55%),
+      linear-gradient(180deg, var(--color-bg0), var(--color-bg1));
+  }
+
+  /* Keep content clear of the floating nav. env() collapses to 0 in desktop
+     browsers, so this degrades to nav height + gutter. */
+  main {
+    padding-bottom: calc(
+      var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom)
+    );
+  }
+
+  /* react-hot-toast writes position/bottom as INLINE styles on its toaster
+     wrapper, so the offset needed to clear the nav cannot win without this.
+     Revisit if the toast position ever moves out of bottom-right. */
+  [data-sonner-toaster],
+  #__next > div[style*='fixed'] {
+    bottom: calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Signature form affordance from the reference app: pink spread ring.
+     transition covers box-shadow too — the reference only animated
+     border-color, so the ring popped in instantly while the border faded. */
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: rgb(244 114 182 / 0.55) !important;
+    box-shadow: 0 0 0 4px rgb(244 114 182 / 0.18) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 }
 
-@layer utilities {
-  .container-main {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
-  }
-  
-  .text-balance {
-    text-wrap: balance;
+/* ==========================================================================
+   UTILITIES
+   ========================================================================== */
+
+/* Translucent surface. -webkit- prefix is mandatory: the reference app
+   omitted it, so its cards never frosted on iOS Safari < 18. */
+@utility glass-card {
+  background: var(--color-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-card);
+}
+
+/* Hero surface: the card recipe with a pinkâ†’orange tint. Kept separate from
+   glass-card rather than overriding it with `!important` — Tailwind v4 moved
+   the important modifier to a suffix, and a specificity fight between two
+   utilities is a bug waiting to happen. */
+@utility glass-hero {
+  background: linear-gradient(
+    135deg,
+    rgb(244 114 182 / 0.12),
+    rgb(251 146 60 / 0.08)
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgb(244 114 182 / 0.20);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-hero);
+}
+
+/* The reference app accumulated FOUR near-identical uppercase micro-labels
+   (15px/.04em, 12px/.06em, 13px/.08em, 14px/.12em + one untracked). This is
+   the collapsed single version. */
+@utility label-micro {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Page container. Single max-width, mirroring the reference app's 860px. */
+@utility shell {
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@media (max-width: 560px) {
+  .shell {
+    padding-inline: 1.125rem;
   }
 }
+
+@utility text-balance {
+  text-wrap: balance;
+}
+

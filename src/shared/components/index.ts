@@ -11,6 +11,7 @@ export {
 } from './ui/EmptyState';
 export { PWAInstallPrompt, usePWAInstall } from './ui/PWAInstallPrompt';
 export { UpdateNotification } from './ui/UpdateNotification';
+export { default as Avatar } from './ui/Avatar';
 export {
   PersonCardSkeleton,
   PersonDetailSkeleton,
