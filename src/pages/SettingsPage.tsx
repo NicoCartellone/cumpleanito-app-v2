@@ -31,10 +31,11 @@ const COMMON_TIMEZONES = [
 
 export default function SettingsPage() {
   const navigate = useNavigate();
-  const { profile, updateProfile, signOut, user } = useAuthStore();
+  const { profile, updateProfile, signOut, user, notificationPrefs, updateNotificationPrefs } = useAuthStore();
   const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'account'>('profile');
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [notifLoading, setNotifLoading] = useState(false);
 
   const {
     register,
@@ -261,7 +262,19 @@ export default function SettingsPage() {
                   <input
                     type="checkbox"
                     className="w-5 h-5 text-[var(--color-primary)] border-[var(--color-glass-border)] rounded focus:ring-[var(--color-primary)]"
-                    defaultChecked
+                    checked={notificationPrefs?.enabled ?? true}
+                    onChange={async (e) => {
+                      setNotifLoading(true);
+                      try {
+                        await updateNotificationPrefs({ enabled: e.target.checked });
+                        toast.success(e.target.checked ? 'Notificaciones activadas' : 'Notificaciones desactivadas');
+                      } catch {
+                        toast.error('Error guardando preferencia');
+                      } finally {
+                        setNotifLoading(false);
+                      }
+                    }}
+                    disabled={notifLoading}
                   />
                   <span className="text-[var(--color-ink)]">Activar notificaciones push</span>
                 </label>

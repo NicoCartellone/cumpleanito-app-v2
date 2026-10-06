@@ -2,12 +2,13 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { User, Session, AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/shared/lib/supabase';
-import type { Profile } from '@/integrations/supabase/types';
+import type { Profile, NotificationPreference } from '@/integrations/supabase/types';
 
 interface AuthState {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
+  notificationPrefs: NotificationPreference | null;
   loading: boolean;
   initialized: boolean;
   error: string | null;
@@ -24,6 +25,7 @@ interface AuthActions {
   signInWithOAuth: (provider: 'google') => Promise<{ error: AuthError | null }>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Profile>) => Promise<void>;
+  updateNotificationPrefs: (updates: Partial<NotificationPreference>) => Promise<void>;
   clearError: () => void;
 }
 
@@ -33,6 +35,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       user: null,
       session: null,
       profile: null,
+      notificationPrefs: null,
       loading: false,
       initialized: false,
       error: null,
@@ -51,6 +54,14 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               .eq('id', session.user.id)
               .single();
             set({ profile });
+            
+            // Fetch notification preferences
+            const { data: prefs } = await supabase
+              .from('notification_preferences')
+              .select('*')
+              .eq('user_id', session.user.id)
+              .single();
+            set({ notificationPrefs: prefs });
           }
         } catch (err) {
           console.error('Auth initialization error:', err);
@@ -67,8 +78,16 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               .eq('id', session.user.id)
               .single();
             set({ profile });
+            
+            // Fetch notification preferences
+            const { data: prefs } = await supabase
+              .from('notification_preferences')
+              .select('*')
+              .eq('user_id', session.user.id)
+              .single();
+            set({ notificationPrefs: prefs });
           } else if (event === 'SIGNED_OUT') {
-            set({ user: null, session: null, profile: null });
+            set({ user: null, session: null, profile: null, notificationPrefs: null });
           } else if (event === 'TOKEN_REFRESHED' && session) {
             set({ session, user: session.user });
           }
@@ -131,6 +150,20 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         if (error) throw error;
         set((state) => ({
           profile: state.profile ? { ...state.profile, ...updates } : null,
+        }));
+      },
+
+      updateNotificationPrefs: async (updates: Partial<NotificationPreference>) => {
+        const { user } = get();
+        if (!user) return;
+        const { error } = await supabase
+          .from('notification_preferences')
+          .upsert({ user_id: user.id, ...updates }, { onConflict: 'user_id' });
+        if (error) throw error;
+        set((state) => ({
+          notificationPrefs: state.notificationPrefs
+            ? { ...state.notificationPrefs, ...updates }
+            : { user_id: user.id, enabled: true, days_before: [7, 1, 0], ...updates } as NotificationPreference,
         }));
       },
 
