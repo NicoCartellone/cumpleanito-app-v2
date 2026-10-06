@@ -1,0 +1,39 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Every Sunday at 06:00 UTC = 03:00 Argentina (ART = UTC-3)
+    - cron: '0 6 * * 0'
+  workflow_dispatch:  # Allow manual trigger from Actions tab
+
+jobs:
+  ping-supabase:
+    name: Ping Supabase REST API
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase to keep project active
+        env:
+          SUPABASE_URL: https://wfvwjaayxvuuxwgvrkxg.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          echo "🔄 Pinging Supabase to prevent auto-pause..."
+          response=$(curl -s -w "\n%{http_code}" -X GET "${SUPABASE_URL}/rest/v1/" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "Accept: application/json")
+          
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | head -n -1)
+          
+          if [ "$http_code" -eq 200 ] || [ "$http_code" -eq 401 ] || [ "$http_code" -eq 403 ]; then
+            echo "✅ Supabase responded with HTTP $http_code - Project is awake!"
+            echo "Response: $body"
+          else
+            echo "⚠️ Unexpected HTTP $http_code"
+            echo "Response: $body"
+            exit 1
+          fi
+          
+      - name: Log completion
+        run: echo "✅ Keep-alive ping completed at $(date -u)"
