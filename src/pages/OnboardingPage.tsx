@@ -163,14 +163,14 @@ export default function OnboardingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-50 to-pink-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="max-w-md mx-auto px-4 py-6">
+    <div className="min-h-dvh flex flex-col">
+      <div className="shell flex-1 flex flex-col items-center justify-center px-4 py-10">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between w-full max-w-md">
             {steps.map((s, i) => (
               <div key={s.num} className="flex flex-col items-center relative">
                 <motion.div
@@ -180,7 +180,7 @@ export default function OnboardingPage() {
                   className={`flex items-center justify-center w-10 h-10 rounded-full text-sm font-medium transition-colors ${
                     step >= s.num
                       ? 'bg-[var(--color-primary)] text-white'
-                      : 'bg-[var(--color-glass)] dark:bg-gray-700 text-[var(--color-muted)]'
+                      : 'bg-[var(--color-glass)] text-[var(--color-muted)]'
                   }`}
                 >
                   {step > s.num ? <CheckCircle className="h-5 w-5" /> : <s.icon />}
@@ -195,200 +195,200 @@ export default function OnboardingPage() {
                     initial={{ width: 0 }}
                     animate={{ width: '100%' }}
                     transition={{ duration: 0.3, delay: 0.1 }}
-                    className={`absolute left-1/2 top-5 w-full h-1 -translate-x-1/2 ${step > i ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-glass)] dark:bg-gray-700'}`}
+                    className={`absolute left-1/2 top-5 w-full h-1 -translate-x-1/2 ${step > i ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-glass)]'}`}
                   />
                 )}
               </div>
             ))}
           </div>
         </motion.div>
-      </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.2 }}
-        className="max-w-md mx-auto px-4 pb-12"
-      >
-        <div className="glass-card p-8">
-          {step === 1 && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="text-center space-y-6"
-            >
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.2 }}
+          className="w-full max-w-md mt-6"
+        >
+          <div className="glass-card p-8">
+            {step === 1 && (
               <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                className="w-20 h-20 mx-auto rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-dark)/30] flex items-center justify-center"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.1 }}
+                className="text-center space-y-6"
               >
-                <Smartphone className="h-10 w-10 text-[var(--color-primary)]" />
-              </motion.div>
-              <div>
-                <h2 className="text-2xl font-bold text-[var(--color-ink)]">Instalá la app</h2>
-                <p className="text-[var(--color-muted)] mt-2">
-                  Para recibir recordatorios, necesitás instalar Cumpleañito en tu pantalla de
-                  inicio.
-                </p>
-              </div>
-
-              {isInstalled ? (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                  className="text-green-600 dark:text-green-400"
+                  className="w-20 h-20 mx-auto rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-dark)/30] flex items-center justify-center"
                 >
-                  <CheckCircle className="h-12 w-12 mx-auto mb-2" />
-                  <p>¡Ya está instalada!</p>
+                  <Smartphone className="h-10 w-10 text-[var(--color-primary)]" />
                 </motion.div>
-              ) : (
-                <div className="space-y-4">
+                <div>
+                  <h2 className="text-2xl font-bold text-[var(--color-ink)]">Instalá la app</h2>
+                  <p className="text-[var(--color-muted)] mt-2">
+                    Para recibir recordatorios, necesitás instalar Cumpleañito en tu pantalla de
+                    inicio.
+                  </p>
+                </div>
+
+                {isInstalled ? (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                    className="text-green-600 dark:text-green-400"
+                  >
+                    <CheckCircle className="h-12 w-12 mx-auto mb-2" />
+                    <p>¡Ya está instalada!</p>
+                  </motion.div>
+                ) : (
+                  <div className="space-y-4">
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={handleInstall}
+                      disabled={!installPromptRef.current || loading}
+                      className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mx-auto"
+                    >
+                      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
+                      {installPromptRef.current
+                        ? 'Instalar en pantalla de inicio'
+                        : 'Abrí el menú del navegador → "Agregar a pantalla de inicio"'}
+                    </motion.button>
+                    <p className="text-sm text-[var(--color-muted)]">
+                      En iOS: Safari → Compartir → Agregar a pantalla de inicio
+                    </p>
+                  </div>
+                )}
+
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setStep(2)}
+                  className="w-full py-2 px-4 text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium"
+                >
+                  Saltar por ahora →
+                </motion.button>
+              </motion.div>
+            )}
+
+            {step === 2 && (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.1 }}
+                className="text-center space-y-6"
+              >
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                  className="w-20 h-20 mx-auto rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-dark)/30] flex items-center justify-center"
+                >
+                  <Bell className="h-10 w-10 text-[var(--color-primary)]" />
+                </motion.div>
+                <div>
+                  <h2 className="text-2xl font-bold text-[var(--color-ink)]">
+                    Activá recordatorios
+                  </h2>
+                  <p className="text-[var(--color-muted)] mt-2">
+                    Te avisamos 7 días antes, 1 día antes y el día del cumpleaños.
+                  </p>
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.1 }}
+                  className={`p-4 rounded-[var(--radius-field)] ${permission === 'granted' ? 'bg-green-50 dark:bg-green-900/20 border border-green-200' : 'bg-[var(--color-glass)] border border-[var(--color-glass-border)]'}`}
+                >
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <motion.span
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
+                      className={`w-3 h-3 rounded-full ${permission === 'granted' ? 'bg-green-500' : permission === 'denied' ? 'bg-red-500' : 'bg-[var(--color-muted)]'}`}
+                    />
+                    <span className="text-sm font-medium">
+                      {permission === 'granted'
+                        ? 'Activadas ✓'
+                        : permission === 'denied'
+                          ? 'Bloqueadas'
+                          : 'Pendientes'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-[var(--color-muted)]">
+                    {permission === 'granted'
+                      ? '¡Perfecto! Recibirás notificaciones automáticas.'
+                      : permission === 'denied'
+                        ? 'Ve a configuración del navegador para permitir notificaciones.'
+                        : 'Tocá el botón de abajo para activarlas.'}
+                  </p>
+                </motion.div>
+
+                {permission !== 'granted' && (
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={handleInstall}
-                    disabled={!installPromptRef.current || loading}
-                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mx-auto"
+                    onClick={requestNotificationPermission}
+                    disabled={loading}
+                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                   >
-                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
-                    {installPromptRef.current
-                      ? 'Instalar en pantalla de inicio'
-                      : 'Abrí el menú del navegador → "Agregar a pantalla de inicio"'}
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Activar recordatorios'}
                   </motion.button>
-                  <p className="text-sm text-[var(--color-muted)]">
-                    En iOS: Safari → Compartir → Agregar a pantalla de inicio
-                  </p>
-                </div>
-              )}
+                )}
 
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setStep(2)}
-                className="w-full py-2 px-4 text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium"
-              >
-                Saltar por ahora →
-              </motion.button>
-            </motion.div>
-          )}
-
-          {step === 2 && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="text-center space-y-6"
-            >
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                className="w-20 h-20 mx-auto rounded-full bg-[var(--color-primary-light)] dark:bg-[var(--color-primary-dark)/30] flex items-center justify-center"
-              >
-                <Bell className="h-10 w-10 text-[var(--color-primary)]" />
+                {permission === 'granted' && (
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setStep(3)}
+                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors flex items-center justify-center gap-2"
+                  >
+                    Continuar <ArrowRight className="h-4 w-4" />
+                  </motion.button>
+                )}
               </motion.div>
-              <div>
-                <h2 className="text-2xl font-bold text-[var(--color-ink)]">
-                  Activá recordatorios
-                </h2>
-                <p className="text-[var(--color-muted)] mt-2">
-                  Te avisamos 7 días antes, 1 día antes y el día del cumpleaños.
-                </p>
-              </div>
+            )}
 
+            {step === 3 && (
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.1 }}
-                className={`p-4 rounded-[var(--radius-field)] ${permission === 'granted' ? 'bg-green-50 dark:bg-green-900/20 border border-green-200' : 'bg-[var(--color-glass)] dark:bg-gray-700 border border-[var(--color-glass-border)]'}`}
+                className="text-center space-y-6"
               >
-                <div className="flex items-center justify-center gap-2 mb-2">
-                  <motion.span
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                    className={`w-3 h-3 rounded-full ${permission === 'granted' ? 'bg-green-500' : permission === 'denied' ? 'bg-red-500' : 'bg-[var(--color-muted)]'}`}
-                  />
-                  <span className="text-sm font-medium">
-                    {permission === 'granted'
-                      ? 'Activadas ✓'
-                      : permission === 'denied'
-                        ? 'Bloqueadas'
-                        : 'Pendientes'}
-                  </span>
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                  className="w-20 h-20 mx-auto rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center"
+                >
+                  <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
+                </motion.div>
+                <div>
+                  <h2 className="text-2xl font-bold text-[var(--color-ink)]">¡Todo listo!</h2>
+                  <p className="text-[var(--color-muted)] mt-2">
+                    Cumpleañito está configurado. Te avisaremos cuando alguien cumpla años.
+                  </p>
                 </div>
-                <p className="text-sm text-[var(--color-muted)]">
-                  {permission === 'granted'
-                    ? '¡Perfecto! Recibirás notificaciones automáticas.'
-                    : permission === 'denied'
-                      ? 'Ve a configuración del navegador para permitir notificaciones.'
-                      : 'Tocá el botón de abajo para activarlas.'}
-                </p>
-              </motion.div>
 
-              {permission !== 'granted' && (
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={requestNotificationPermission}
+                  onClick={completeOnboarding}
                   disabled={loading}
                   className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Activar recordatorios'}
+                  {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Entrar a la app'}
+                  <ArrowRight className="h-4 w-4" />
                 </motion.button>
-              )}
-
-              {permission === 'granted' && (
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setStep(3)}
-                  className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors flex items-center justify-center gap-2"
-                >
-                  Continuar <ArrowRight className="h-4 w-4" />
-                </motion.button>
-              )}
-            </motion.div>
-          )}
-
-          {step === 3 && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="text-center space-y-6"
-            >
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                className="w-20 h-20 mx-auto rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center"
-              >
-                <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
               </motion.div>
-              <div>
-                <h2 className="text-2xl font-bold text-[var(--color-ink)]">¡Todo listo!</h2>
-                <p className="text-[var(--color-muted)] mt-2">
-                  Cumpleañito está configurado. Te avisaremos cuando alguien cumpla años.
-                </p>
-              </div>
-
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={completeOnboarding}
-                disabled={loading}
-                className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Entrar a la app'}
-                <ArrowRight className="h-4 w-4" />
-              </motion.button>
-            </motion.div>
-          )}
-        </div>
-      </motion.div>
+            )}
+          </div>
+        </motion.div>
+      </div>
     </div>
   );
 }
