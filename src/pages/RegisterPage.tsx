@@ -51,14 +51,14 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-purple-50 to-pink-50 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-dvh flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
+        className="shell w-full max-w-md"
       >
-        <div className="text-center mb-8">
+        <div className="text-center mb-10">
           <h1 className="text-3xl font-bold text-[var(--color-ink)]">Cumpleañito</h1>
           <p className="text-[var(--color-muted)] mt-2">No te olvides de los que importan</p>
         </div>
@@ -73,7 +73,7 @@ export default function RegisterPage() {
             Crear cuenta
           </h2>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
               <label
                 htmlFor="full_name"
@@ -81,7 +81,7 @@ export default function RegisterPage() {
               >
                 Nombre
               </label>
-              <div className="relative">
+              <div className="relative mt-1.5">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('full_name')}
@@ -95,7 +95,7 @@ export default function RegisterPage() {
                   disabled={loading}
                 />
               </div>
-              {errors.full_name && <p className="mt-1 text-sm text-red-500">{errors.full_name.message}</p>}
+              {errors.full_name && <p className="mt-1.5 text-sm text-red-500">{errors.full_name.message}</p>}
             </div>
 
             <div>
@@ -105,7 +105,7 @@ export default function RegisterPage() {
               >
                 Email
               </label>
-              <div className="relative">
+              <div className="relative mt-1.5">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('email')}
@@ -119,7 +119,7 @@ export default function RegisterPage() {
                   disabled={loading}
                 />
               </div>
-              {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>}
+              {errors.email && <p className="mt-1.5 text-sm text-red-500">{errors.email.message}</p>}
             </div>
 
             <div>
@@ -129,7 +129,7 @@ export default function RegisterPage() {
               >
                 Fecha de nacimiento
               </label>
-              <div className="relative">
+              <div className="relative mt-1.5">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('birth_date')}
@@ -143,7 +143,7 @@ export default function RegisterPage() {
                   disabled={loading}
                 />
               </div>
-              {errors.birth_date && <p className="mt-1 text-sm text-red-500">{errors.birth_date.message}</p>}
+              {errors.birth_date && <p className="mt-1.5 text-sm text-red-500">{errors.birth_date.message}</p>}
             </div>
 
             <div>
@@ -153,7 +153,7 @@ export default function RegisterPage() {
               >
                 Contraseña
               </label>
-              <div className="relative">
+              <div className="relative mt-1.5">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('password')}
@@ -167,7 +167,7 @@ export default function RegisterPage() {
                   disabled={loading}
                 />
               </div>
-              {errors.password && <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>}
+              {errors.password && <p className="mt-1.5 text-sm text-red-500">{errors.password.message}</p>}
             </div>
 
             <div>
@@ -177,7 +177,7 @@ export default function RegisterPage() {
               >
                 Confirmar contraseña
               </label>
-              <div className="relative">
+              <div className="relative mt-1.5">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('confirmPassword')}
@@ -191,7 +191,7 @@ export default function RegisterPage() {
                   disabled={loading}
                 />
               </div>
-              {errors.confirmPassword && <p className="mt-1 text-sm text-red-500">{errors.confirmPassword.message}</p>}
+              {errors.confirmPassword && <p className="mt-1.5 text-sm text-red-500">{errors.confirmPassword.message}</p>}
             </div>
 
             <motion.button
@@ -204,14 +204,14 @@ export default function RegisterPage() {
               {loading && <Loader2 className="h-5 w-5 animate-spin" />}
               Crear cuenta
             </motion.button>
-          </form>
 
-          <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
-            ¿Ya tenés cuenta?{' '}
-            <Link to="/auth/login" className="text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium">
-              Iniciar sesión
-            </Link>
-          </p>
+            <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
+              ¿Ya tenés cuenta?{' '}
+              <Link to="/auth/login" className="text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium">
+                Iniciar sesión
+              </Link>
+            </p>
+          </form>
         </motion.div>
       </motion.div>
     </div>
