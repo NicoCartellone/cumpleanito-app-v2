@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Mail, Lock, User, Calendar, Loader2 } from 'lucide-react';
+import { Mail, Lock, User, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { toast } from '@/shared/components/ui/Toast';
@@ -130,13 +130,12 @@ export default function RegisterPage() {
                 Fecha de nacimiento
               </label>
               <div className="relative mt-1.5">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] h-5 w-5" />
                 <input
                   {...register('birth_date')}
                   id="birth_date"
                   type="date"
                   max={new Date().toISOString().split('T')[0]}
-                  className="w-full pl-10 pr-4 py-3 border border-[var(--color-glass-border)]
+                  className="w-full pl-4 pr-4 py-3 border border-[var(--color-glass-border)]
                              rounded-[var(--radius-field)] bg-[var(--color-nav-fill)]
                              text-[var(--color-ink)] placeholder-[var(--color-muted)]
                              focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none"
@@ -199,7 +198,7 @@ export default function RegisterPage() {
               disabled={loading}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 bg-[var(--color-primary-hover)] hover:bg-[var(--color-primary)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="h-5 w-5 animate-spin" />}
               Crear cuenta
