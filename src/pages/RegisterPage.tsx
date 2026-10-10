@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { toast } from '@/shared/components/ui/Toast';
 import { fadeInUp } from '@/shared/lib/animations';
+import { mapAuthErrorToSpanish } from '@/shared/lib/authErrors';
 
 const registerSchema = z
   .object({
@@ -48,7 +49,7 @@ export default function RegisterPage() {
       toast.success('¡Cuenta creada! Revisá tu email para confirmar.');
       navigate('/auth/login');
     } else {
-      toast.error(error.message);
+      toast.error(mapAuthErrorToSpanish(error.message));
     }
   };
 

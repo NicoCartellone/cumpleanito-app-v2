@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { toast } from '@/shared/components/ui/Toast';
 import { fadeInUp } from '@/shared/lib/animations';
+import { mapAuthErrorToSpanish } from '@/shared/lib/authErrors';
 
 const loginSchema = z.object({
   email: z.string().email('Email inválido'),
@@ -35,7 +36,7 @@ export default function LoginPage() {
       toast.success('¡Bienvenido!');
       navigate('/');
     } else {
-      toast.error(error.message);
+      toast.error(mapAuthErrorToSpanish(error.message));
     }
   };
 
@@ -43,7 +44,7 @@ export default function LoginPage() {
     setOauthLoading(true);
     const { error } = await signInWithOAuth('google');
     if (error) {
-      toast.error(error.message);
+      toast.error(mapAuthErrorToSpanish(error.message));
     }
     setOauthLoading(false);
   };
