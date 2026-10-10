@@ -47,6 +47,8 @@ export default function RegisterPage() {
     if (!error) {
       toast.success('¡Cuenta creada! Revisá tu email para confirmar.');
       navigate('/auth/login');
+    } else {
+      toast.error(error.message);
     }
   };
 

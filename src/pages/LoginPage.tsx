@@ -34,6 +34,8 @@ export default function LoginPage() {
     if (!error) {
       toast.success('¡Bienvenido!');
       navigate('/');
+    } else {
+      toast.error(error.message);
     }
   };
 
