@@ -285,13 +285,27 @@ self.addEventListener('fetch', (event: FetchEvent) => {
 self.addEventListener('push', (event: PushEvent) => {
   if (!event.data) return;
 
-  const data = event.data.json() as {
+  let data: {
     title?: string;
     body?: string;
     url?: string;
     actions?: { action: string; title: string }[];
     tag?: string;
-  };
+  } = {};
+
+  try {
+    // Try to parse as JSON (our real notifications)
+    data = event.data.json();
+  } catch {
+    // Fallback: treat as plain text (DevTools test push)
+    const text = event.data.text();
+    data = {
+      title: '🎂 Cumpleanito',
+      body: text,
+      url: '/',
+      tag: 'cumle-test-notification',
+    };
+  }
 
   const title = data.title || '🎂 Cumpleanito';
   const options: NotificationOptions = {
