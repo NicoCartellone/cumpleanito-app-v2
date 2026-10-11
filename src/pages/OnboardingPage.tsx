@@ -151,9 +151,10 @@ export default function OnboardingPage() {
 
       setLoading(false);
       
+      // Defer navigation to allow React to flush the loading=false state
       if (isNotificationsOnly) {
         toast.success('¡Notificaciones activadas en este dispositivo! 🎉');
-        navigate('/', { replace: true });
+        setTimeout(() => navigate('/', { replace: true }), 0);
       } else {
         setStep(3);
       }
