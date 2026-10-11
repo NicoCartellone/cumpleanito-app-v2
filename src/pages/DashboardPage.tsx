@@ -105,40 +105,39 @@ export default function DashboardPage() {
     <div className="shell flex flex-col gap-5 pb-6">
       {/* Today's birthdays */}
       {today.length > 0 && (
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.35 }}
-          className="rounded-[var(--radius-card)] border border-[var(--color-primary-light)]
-                     bg-[rgb(244_114_182/0.15)] p-4"
-        >
+        <div className="glass-card border border-[var(--color-primary-light)] bg-[rgb(244_114_182/0.15)] p-4">
           <div className="flex items-center gap-3">
             <span className="text-3xl leading-none" aria-hidden>
               🎂
             </span>
             <div className="min-w-0">
               <h2 className="text-lg font-bold text-[var(--color-ink)]">
-                Â¡Hoy cumple{today.length > 1 ? 'n' : ''} {today.map((p) => p.name).join(', ')}!
+                ¡Hoy cumple{today.length > 1 ? 'n' : ''} {today.map((p) => p.name).join(', ')}!
               </h2>
               <p className="text-sm text-[var(--color-muted)]">No te olvides de saludar 🎊</p>
             </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {today.map((person) => (
-              <a
-                key={person.id}
-                href={whatsappUrl(person)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-chip)]
-                           bg-[var(--color-glass-hover)] px-3 py-1.5 text-sm font-medium
-                           text-[var(--color-ink)] transition-transform duration-150 ease active:scale-95"
-              >
-                <MessageSquare className="h-4 w-4" aria-hidden />
-                Saludar a {person.name}
-              </a>
-            ))}
+            {today.map((person) => {
+              const url = whatsappUrl(person);
+              if (!url) return null;
+              return (
+                <a
+                  key={person.id}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-chip)]
+                             bg-[var(--color-glass-hover)] px-3 py-1.5 text-sm font-medium
+                             text-[var(--color-ink)] transition-transform duration-150 ease active:scale-95"
+                >
+                  <MessageSquare className="h-4 w-4" aria-hidden />
+                  Saludar a {person.name}
+                </a>
+              );
+            })}
           </div>
-        </motion.div>
+        </div>
       )}
 
       {/* Hero — the next birthday. Largest element on the page is the day
@@ -297,7 +296,7 @@ export default function DashboardPage() {
                     </span>
                     <span className="w-20 shrink-0 text-right text-[13px] font-semibold tabular-nums text-[var(--color-primary)]">
                       {daysUntil === 0
-                        ? 'Â¡Hoy!'
+                        ? '¡Hoy!'
                         : `en ${daysUntil} ${daysUntil === 1 ? 'día' : 'días'}`}
                     </span>
                     {person.whatsapp && (
