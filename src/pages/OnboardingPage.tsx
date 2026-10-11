@@ -114,18 +114,42 @@ export default function OnboardingPage() {
 
     try {
       setLoading(true);
-      setSubscribeStatus('Preparando...');
+      setSubscribeStatus('Preparando... (1/5)');
       
+      // Step 1: Check service worker support
+      if (!('serviceWorker' in navigator)) {
+        throw new Error('Service Worker no soportado en este navegador');
+      }
+      setSubscribeStatus('Service Worker OK (2/5)');
+      
+      // Step 2: Wait for SW registration
       const registration = await navigator.serviceWorker.ready;
-      setSubscribeStatus('Creando suscripción push...');
+      setSubscribeStatus('SW listo (3/5)');
+      
+      // Step 3: Check push support
+      if (!registration.pushManager) {
+        throw new Error('Push Manager no disponible');
+      }
+      setSubscribeStatus('Push Manager OK (4/5)');
+      
+      // Step 4: Check notification permission
+      if (Notification.permission !== 'granted') {
+        throw new Error('Permiso de notificaciones no concedido');
+      }
+      setSubscribeStatus('Permiso OK (5/5)');
       
       const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-
+      if (!vapidKey) {
+        throw new Error('VAPID key no configurada');
+      }
+      setSubscribeStatus('Creando suscripción push...');
+      
       const pushSubscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(vapidKey),
       });
-
+      setSubscribeStatus('Suscripción creada ✓');
+      
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -133,7 +157,6 @@ export default function OnboardingPage() {
       if (!session) {
         throw new Error('No hay sesión activa. Inicia sesión de nuevo.');
       }
-
       setSubscribeStatus('Guardando en servidor...');
       
       const controller = new AbortController();
@@ -163,15 +186,15 @@ export default function OnboardingPage() {
         });
       
       clearTimeout(timeoutId);
-
+      
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`Error del servidor (${response.status}): ${errorText}`);
       }
-
+      
       // Success!
       setLoading(false);
-      setSubscribeStatus('');
+      setSubscribeStatus('¡Completado! Redirigiendo...');
       
       if (isNotificationsOnly) {
         toast.success('¡Notificaciones activadas en este dispositivo! 🎉');
