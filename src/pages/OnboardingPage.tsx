@@ -30,6 +30,7 @@ export default function OnboardingPage() {
   
   const [step, setStep] = useState<Step>(isNotificationsOnly ? 2 : 1);
   const [loading, setLoading] = useState(false);
+  const [subscribeStatus, setSubscribeStatus] = useState<string>('');
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const installPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
@@ -103,68 +104,78 @@ export default function OnboardingPage() {
   };
 
   const subscribeToPush = async () => {
+    // Safety timeout: force loading=false after 20s no matter what
+    const safetyTimeout = setTimeout(() => {
+      console.warn('[subscribeToPush] Safety timeout triggered');
+      setLoading(false);
+      setSubscribeStatus('Tiempo agotado - intenta de nuevo');
+      toast.error('Tiempo agotado. Intenta de nuevo.');
+    }, 20000);
+
     try {
-      console.log('[subscribeToPush] Starting...');
       setLoading(true);
+      setSubscribeStatus('Preparando...');
+      
       const registration = await navigator.serviceWorker.ready;
-      console.log('[subscribeToPush] SW ready');
+      setSubscribeStatus('Creando suscripción push...');
+      
       const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
       const pushSubscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(vapidKey),
       });
-      console.log('[subscribeToPush] Push subscription created');
 
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      if (session) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-        
-        const response = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/subscribe-push`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${session.access_token}`,
-            },
-            body: JSON.stringify({
-              endpoint: pushSubscription.endpoint,
-              keys: {
-                p256dh: btoa(
-                  String.fromCharCode(...new Uint8Array(pushSubscription.getKey('p256dh')!))
-                ),
-                auth: btoa(
-                  String.fromCharCode(...new Uint8Array(pushSubscription.getKey('auth')!))
-                ),
-              },
-              user_agent: navigator.userAgent,
-            }),
-            signal: controller.signal,
-          }
-        );
-        
-        clearTimeout(timeoutId);
-        console.log('[subscribeToPush] Edge Function response:', response.status);
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error('[subscribeToPush] Edge Function error:', errorText);
-          throw new Error('Error guardando suscripción: ' + errorText);
-        }
+      
+      if (!session) {
+        throw new Error('No hay sesión activa. Inicia sesión de nuevo.');
       }
-      console.log('[subscribeToPush] Success, setting loading=false');
 
+      setSubscribeStatus('Guardando en servidor...');
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/subscribe-push`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            endpoint: pushSubscription.endpoint,
+            keys: {
+              p256dh: btoa(
+                String.fromCharCode(...new Uint8Array(pushSubscription.getKey('p256dh')!))
+              ),
+              auth: btoa(
+                String.fromCharCode(...new Uint8Array(pushSubscription.getKey('auth')!))
+              ),
+            },
+            user_agent: navigator.userAgent,
+          }),
+          signal: controller.signal,
+        });
+      
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Error del servidor (${response.status}): ${errorText}`);
+      }
+
+      // Success!
       setLoading(false);
+      setSubscribeStatus('');
       
       if (isNotificationsOnly) {
         toast.success('¡Notificaciones activadas en este dispositivo! 🎉');
-        // Use setTimeout + window.location for most reliable navigation in PWA
         setTimeout(() => {
-          console.log('[subscribeToPush] Navigating to home via window.location');
           window.location.href = '/';
         }, 100);
       } else {
@@ -172,8 +183,12 @@ export default function OnboardingPage() {
       }
     } catch (err) {
       console.error('Push subscribe error:', err);
-      toast.error('Error activando notificaciones: ' + (err instanceof Error ? err.message : String(err)));
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      toast.error('Error: ' + errorMsg);
+      setSubscribeStatus('Error: ' + errorMsg);
       setLoading(false);
+    } finally {
+      clearTimeout(safetyTimeout);
     }
   };
 
@@ -405,6 +420,13 @@ export default function OnboardingPage() {
                     {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (isNotificationsOnly ? 'Volver a la app' : 'Continuar')}
                     {!isNotificationsOnly && <ArrowRight className="h-4 w-4" />}
                   </button>
+                )}
+
+                {/* Visual status indicator for subscribe process */}
+                {subscribeStatus && (
+                  <p className="mt-3 text-sm text-center text-[var(--color-muted)] min-h-[20px]">
+                    {subscribeStatus}
+                  </p>
                 )}
 
                 {isNotificationsOnly && hasActiveSubscription && (
