@@ -30,18 +30,9 @@ export default function OnboardingPage() {
   
   const [step, setStep] = useState<Step>(isNotificationsOnly ? 2 : 1);
   const [loading, setLoading] = useState(false);
-  const [shouldNavigateHome, setShouldNavigateHome] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const installPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
-
-  // Handle navigation after subscription completes
-  useEffect(() => {
-    if (shouldNavigateHome && !loading) {
-      setShouldNavigateHome(false);
-      navigate('/', { replace: true });
-    }
-  }, [shouldNavigateHome, loading, navigate]);
 
   useEffect(() => {
     checkInstalled();
@@ -113,14 +104,17 @@ export default function OnboardingPage() {
 
   const subscribeToPush = async () => {
     try {
+      console.log('[subscribeToPush] Starting...');
       setLoading(true);
       const registration = await navigator.serviceWorker.ready;
+      console.log('[subscribeToPush] SW ready');
       const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
       const pushSubscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(vapidKey),
       });
+      console.log('[subscribeToPush] Push subscription created');
 
       const {
         data: { session },
@@ -154,21 +148,31 @@ export default function OnboardingPage() {
         );
         
         clearTimeout(timeoutId);
+        console.log('[subscribeToPush] Edge Function response:', response.status);
 
-        if (!response.ok) throw new Error('Error guardando suscripción');
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('[subscribeToPush] Edge Function error:', errorText);
+          throw new Error('Error guardando suscripción: ' + errorText);
+        }
       }
+      console.log('[subscribeToPush] Success, setting loading=false');
 
       setLoading(false);
       
       if (isNotificationsOnly) {
         toast.success('¡Notificaciones activadas en este dispositivo! 🎉');
-        setShouldNavigateHome(true);
+        // Use setTimeout + window.location for most reliable navigation in PWA
+        setTimeout(() => {
+          console.log('[subscribeToPush] Navigating to home via window.location');
+          window.location.href = '/';
+        }, 100);
       } else {
         setStep(3);
       }
     } catch (err) {
       console.error('Push subscribe error:', err);
-      toast.error('Error activando notificaciones');
+      toast.error('Error activando notificaciones: ' + (err instanceof Error ? err.message : String(err)));
       setLoading(false);
     }
   };
