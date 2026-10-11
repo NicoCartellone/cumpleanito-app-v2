@@ -117,6 +117,9 @@ export default function OnboardingPage() {
         data: { session },
       } = await supabase.auth.getSession();
       if (session) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        
         const response = await fetch(
           `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/subscribe-push`,
           {
@@ -137,22 +140,26 @@ export default function OnboardingPage() {
               },
               user_agent: navigator.userAgent,
             }),
+            signal: controller.signal,
           }
         );
+        
+        clearTimeout(timeoutId);
 
         if (!response.ok) throw new Error('Error guardando suscripción');
       }
 
+      setLoading(false);
+      
       if (isNotificationsOnly) {
         toast.success('¡Notificaciones activadas en este dispositivo! 🎉');
-        navigate('/');
+        navigate('/', { replace: true });
       } else {
         setStep(3);
       }
     } catch (err) {
       console.error('Push subscribe error:', err);
       toast.error('Error activando notificaciones');
-    } finally {
       setLoading(false);
     }
   };
