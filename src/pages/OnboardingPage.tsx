@@ -26,7 +26,7 @@ export default function OnboardingPage() {
   
   const navigate = useNavigate();
   const { profile, updateProfile } = useAuthStore();
-  const { subscription, permission, checking, hasActiveSubscription, refresh } = usePushSubscription();
+  const { subscription, permission, checking, hasActiveSubscription, refresh, setPermission } = usePushSubscription();
   
   const [step, setStep] = useState<Step>(isNotificationsOnly ? 2 : 1);
   const [loading, setLoading] = useState(false);
