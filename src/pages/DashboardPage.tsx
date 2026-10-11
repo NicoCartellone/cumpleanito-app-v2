@@ -283,9 +283,12 @@ export default function DashboardPage() {
                     className="flex items-center gap-3 border-b border-[var(--color-glass)]
                                py-3 transition-colors last:border-b-0 hover:bg-[var(--color-glass-hover)]"
                   >
-                    <span className="w-8 shrink-0 text-center text-2xl leading-none" aria-hidden>
-                      {person.emoji || FALLBACK_EMOJI}
-                    </span>
+                    <Avatar
+                      src={person.photo_url}
+                      name={person.name}
+                      emoji={person.emoji || FALLBACK_EMOJI}
+                      className="w-8 h-8 text-sm"
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base font-semibold text-[var(--color-ink)]">
                         {person.name}
