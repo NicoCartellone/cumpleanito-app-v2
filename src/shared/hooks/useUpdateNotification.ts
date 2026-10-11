@@ -59,9 +59,20 @@ export function useUpdateNotification({
     void init()
     navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange)
 
+    // iOS Safari: force update check when app comes to foreground
+    const handleVisibilityChange = () => {
+      if (!document.hidden) void checkForUpdate()
+    }
+    const handleFocus = () => void checkForUpdate()
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('focus', handleFocus)
+
     return () => {
       if (intervalId) clearInterval(intervalId)
       navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('focus', handleFocus)
     }
   }, [checkForUpdate, checkInterval, handleControllerChange])
 
