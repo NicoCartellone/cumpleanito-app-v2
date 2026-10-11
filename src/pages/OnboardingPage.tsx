@@ -30,9 +30,18 @@ export default function OnboardingPage() {
   
   const [step, setStep] = useState<Step>(isNotificationsOnly ? 2 : 1);
   const [loading, setLoading] = useState(false);
+  const [shouldNavigateHome, setShouldNavigateHome] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const installPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
+
+  // Handle navigation after subscription completes
+  useEffect(() => {
+    if (shouldNavigateHome && !loading) {
+      setShouldNavigateHome(false);
+      navigate('/', { replace: true });
+    }
+  }, [shouldNavigateHome, loading, navigate]);
 
   useEffect(() => {
     checkInstalled();
@@ -151,10 +160,9 @@ export default function OnboardingPage() {
 
       setLoading(false);
       
-      // Defer navigation to allow React to flush the loading=false state
       if (isNotificationsOnly) {
         toast.success('¡Notificaciones activadas en este dispositivo! 🎉');
-        setTimeout(() => navigate('/', { replace: true }), 0);
+        setShouldNavigateHome(true);
       } else {
         setStep(3);
       }
@@ -375,39 +383,33 @@ export default function OnboardingPage() {
                 )}
 
                 {permission === 'granted' && !hasActiveSubscription && (
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                  <button
                     onClick={subscribeToPush}
                     disabled={loading}
-                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Activar notificaciones push'}
-                  </motion.button>
+                  </button>
                 )}
 
                 {(hasActiveSubscription || (permission === 'granted' && !isNotificationsOnly)) && (
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={isNotificationsOnly ? navigate.bind(null, '/') : completeOnboarding}
+                  <button
+                    onClick={isNotificationsOnly ? () => navigate('/', { replace: true }) : completeOnboarding}
                     disabled={loading}
-                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (isNotificationsOnly ? 'Volver a la app' : 'Continuar')}
                     {!isNotificationsOnly && <ArrowRight className="h-4 w-4" />}
-                  </motion.button>
+                  </button>
                 )}
 
                 {isNotificationsOnly && hasActiveSubscription && (
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => navigate('/')}
+                  <button
+                    onClick={() => navigate('/', { replace: true })}
                     className="w-full py-2 px-4 text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium"
                   >
                     Ya está configurado →
-                  </motion.button>
+                  </button>
                 )}
               </motion.div>
             )}
