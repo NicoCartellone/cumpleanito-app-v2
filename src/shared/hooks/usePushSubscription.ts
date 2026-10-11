@@ -39,5 +39,6 @@ export function usePushSubscription() {
     checking,
     hasActiveSubscription: hasActiveSubscription(),
     refresh: checkSubscription,
+    setPermission,
   };
 }
