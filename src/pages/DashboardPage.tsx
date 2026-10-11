@@ -56,8 +56,8 @@ export default function DashboardPage() {
   /**
    * The hero owns "what is coming"; the banner above owns "what is today".
    * They used to overlap — `next` included today, so on a birthday the page
-   * said "Â¡Hoy cumple Ana!" and then, right below, "Próximo cumpleaños: Ana,
-   * Â¡Hoy!". Two cards, same person, and the hero spent the most prominent slot
+   * said "¡Hoy cumple Ana!" and then, right below, "Próximo cumpleaños: Ana,
+   * ¡Hoy!". Two cards, same person, and the hero spent the most prominent slot
    * on a repeat of the line above it.
    *
    * Excluding today also makes the hero promote itself as each birthday
@@ -258,7 +258,7 @@ export default function DashboardPage() {
         {!isEmpty && (
           <p className="px-5 pt-1 text-xs text-[var(--color-muted)] tabular-nums">
             {people.length} {people.length === 1 ? 'persona' : 'personas'}
-            {upcoming.length > 0 && ` Â· ${upcoming.length} en 30 días`}
+            {upcoming.length > 0 && ` · ${upcoming.length} en 30 días`}
           </p>
         )}
 
