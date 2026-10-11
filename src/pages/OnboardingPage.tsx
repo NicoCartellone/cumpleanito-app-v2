@@ -1,26 +1,35 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, CheckCircle, Smartphone, Bell, Sparkles, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '@/shared/lib/supabase';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { toast } from '@/shared/components/ui/Toast';
 import { fadeInUp } from '@/shared/lib/animations';
+import { usePushSubscription } from '@/shared/hooks/usePushSubscription';
 
 type Step = 1 | 2 | 3;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+};
+
+interface OnboardingMode {
+  isNotificationsOnly: boolean;
 }
 
 export default function OnboardingPage() {
+  const [searchParams] = useSearchParams();
+  const mode = searchParams.get('mode');
+  const isNotificationsOnly = mode === 'notifications';
+  
   const navigate = useNavigate();
   const { profile, updateProfile } = useAuthStore();
-  const [step, setStep] = useState<Step>(1);
+  const { subscription, permission, checking, hasActiveSubscription, refresh } = usePushSubscription();
+  
+  const [step, setStep] = useState<Step>(isNotificationsOnly ? 2 : 1);
   const [loading, setLoading] = useState(false);
-  const [subscription, setSubscription] = useState<PushSubscription | null>(null);
-  const [permission, setPermission] = useState<NotificationPermission>('default');
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const installPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
@@ -29,14 +38,17 @@ export default function OnboardingPage() {
     checkInstalled();
     checkPermission();
     listenInstallPrompt();
-  }, []);
+    if (!isNotificationsOnly) {
+      refresh();
+    }
+  }, [isNotificationsOnly, refresh]);
 
   const checkInstalled = () => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches;
     const iOSStandalone = (window.navigator as any).standalone === true;
     const installed = standalone || iOSStandalone;
     setIsInstalled(installed);
-    if (installed) setStep(2);
+    if (installed && !isNotificationsOnly) setStep(2);
   };
 
   const checkPermission = () => {
@@ -101,8 +113,6 @@ export default function OnboardingPage() {
         applicationServerKey: urlBase64ToUint8Array(vapidKey),
       });
 
-      setSubscription(pushSubscription);
-
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -133,7 +143,12 @@ export default function OnboardingPage() {
         if (!response.ok) throw new Error('Error guardando suscripción');
       }
 
-      setStep(3);
+      if (isNotificationsOnly) {
+        toast.success('¡Notificaciones activadas en este dispositivo! 🎉');
+        navigate('/');
+      } else {
+        setStep(3);
+      }
     } catch (err) {
       console.error('Push subscribe error:', err);
       toast.error('Error activando notificaciones');
@@ -162,6 +177,16 @@ export default function OnboardingPage() {
     { num: 3, label: '¡Listo!', icon: Sparkles },
   ];
 
+  // If notifications only mode, show only steps 2-3
+  const displaySteps = isNotificationsOnly 
+    ? [{ num: 1, label: 'Notificaciones', icon: Bell, active: true }, { num: 2, label: '¡Listo!', icon: Sparkles }]
+    : steps;
+
+  // Skip step 1 if already installed or notifications only mode
+  const effectiveStep = isNotificationsOnly 
+    ? (step === 2 ? 1 : 2) // map step 2->1, step 3->2 for display
+    : step;
+
   return (
     <div className="min-h-dvh flex flex-col">
       <div className="shell flex-1 flex flex-col items-center justify-center px-4 py-10">
@@ -171,31 +196,31 @@ export default function OnboardingPage() {
           transition={{ duration: 0.4 }}
         >
           <div className="flex items-center justify-between w-full max-w-md">
-            {steps.map((s, i) => (
+            {displaySteps.map((s, i) => (
               <div key={s.num} className="flex flex-col items-center relative">
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ duration: 0.3, delay: i * 0.1 }}
                   className={`flex items-center justify-center w-10 h-10 rounded-full text-sm font-medium transition-colors ${
-                    step >= s.num
+                    effectiveStep >= (isNotificationsOnly ? i + 1 : s.num)
                       ? 'bg-[var(--color-primary)] text-white'
                       : 'bg-[var(--color-glass)] text-[var(--color-muted)]'
                   }`}
                 >
-                  {step > s.num ? <CheckCircle className="h-5 w-5" /> : <s.icon />}
+                  {effectiveStep > (isNotificationsOnly ? i + 1 : s.num) ? <CheckCircle className="h-5 w-5" /> : <s.icon />}
                 </motion.div>
                 <span
-                  className={`mt-1 text-xs font-medium ${step >= s.num ? 'text-[var(--color-primary)]' : 'text-[var(--color-muted)]'}`}
+                  className={`mt-1 text-xs font-medium ${effectiveStep >= (isNotificationsOnly ? i + 1 : s.num) ? 'text-[var(--color-primary)]' : 'text-[var(--color-muted)]'}`}
                 >
                   {s.label}
                 </span>
-                {i < steps.length - 1 && (
+                {i < displaySteps.length - 1 && (
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: '100%' }}
                     transition={{ duration: 0.3, delay: 0.1 }}
-                    className={`absolute left-1/2 top-5 w-full h-1 -translate-x-1/2 ${step > i ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-glass)]'}`}
+                    className={`absolute left-1/2 top-5 w-full h-1 -translate-x-1/2 ${effectiveStep > (isNotificationsOnly ? i + 1 : s.num) ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-glass)]'}`}
                   />
                 )}
               </div>
@@ -210,7 +235,8 @@ export default function OnboardingPage() {
           className="w-full max-w-md mt-6"
         >
           <div className="glass-card p-8">
-            {step === 1 && (
+            {/* Step 1: Install app (only if not notifications only and not installed) */}
+            {!isNotificationsOnly && !isInstalled && step === 1 && (
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -274,7 +300,8 @@ export default function OnboardingPage() {
               </motion.div>
             )}
 
-            {step === 2 && (
+            {/* Step 2: Notifications (step 1 in notifications-only mode) */}
+            {(step === 2 || (isNotificationsOnly && step === 1)) && (
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -291,7 +318,7 @@ export default function OnboardingPage() {
                 </motion.div>
                 <div>
                   <h2 className="text-2xl font-bold text-[var(--color-ink)]">
-                    Activá recordatorios
+                    {isNotificationsOnly ? 'Activá recordatorios en este dispositivo' : 'Activá recordatorios'}
                   </h2>
                   <p className="text-[var(--color-muted)] mt-2">
                     Te avisamos 7 días antes, 1 día antes y el día del cumpleaños.
@@ -339,20 +366,46 @@ export default function OnboardingPage() {
                   </motion.button>
                 )}
 
-                {permission === 'granted' && (
+                {permission === 'granted' && !hasActiveSubscription && (
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={() => setStep(3)}
-                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors flex items-center justify-center gap-2"
+                    onClick={subscribeToPush}
+                    disabled={loading}
+                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                   >
-                    Continuar <ArrowRight className="h-4 w-4" />
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Activar notificaciones push'}
+                  </motion.button>
+                )}
+
+                {(hasActiveSubscription || (permission === 'granted' && !isNotificationsOnly)) && (
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={isNotificationsOnly ? navigate.bind(null, '/') : completeOnboarding}
+                    disabled={loading}
+                    className="w-full py-3 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-medium rounded-[var(--radius-field)] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (isNotificationsOnly ? 'Volver a la app' : 'Continuar')}
+                    {!isNotificationsOnly && <ArrowRight className="h-4 w-4" />}
+                  </motion.button>
+                )}
+
+                {isNotificationsOnly && hasActiveSubscription && (
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => navigate('/')}
+                    className="w-full py-2 px-4 text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] font-medium"
+                  >
+                    Ya está configurado →
                   </motion.button>
                 )}
               </motion.div>
             )}
 
-            {step === 3 && (
+            {/* Step 3: Complete (only in full onboarding mode) */}
+            {!isNotificationsOnly && step === 3 && (
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
