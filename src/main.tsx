@@ -6,7 +6,9 @@ import { Toaster } from 'react-hot-toast';
 import './index.css';
 import { router } from './router';
 import { ToastProvider } from './shared/components/ui/Toast';
-import 'virtual:pwa-register';
+import { registerSW } from 'virtual:pwa-register';
+
+registerSW({ immediate: true });
 
 const queryClient = new QueryClient({
   defaultOptions: {

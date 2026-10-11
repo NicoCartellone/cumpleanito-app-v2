@@ -121,9 +121,28 @@ export default function OnboardingPage() {
         throw new Error('Service Worker no soportado en este navegador');
       }
       setSubscribeStatus('Service Worker OK (2/5)');
-      
-      // Step 2: Wait for SW registration
-      const registration = await navigator.serviceWorker.ready;
+
+      // Step 2: Ensure the SW is registered, then wait (bounded) for it to activate
+      let registration = await navigator.serviceWorker.getRegistration();
+      if (!registration) {
+        registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      }
+      setSubscribeStatus('SW registrado, esperando activación... (3/5)');
+
+      registration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () =>
+              reject(
+                new Error(
+                  'El service worker no se activó (timeout). Recargá la app e intentá de nuevo.'
+                )
+              ),
+            15000
+          )
+        ),
+      ]);
       setSubscribeStatus('SW listo (3/5)');
       
       // Step 3: Check push support
