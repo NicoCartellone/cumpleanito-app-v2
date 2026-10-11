@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, User, Bell, Shield, Camera, Image as ImageIcon, Sun, Moon } from 'lucide-react';
+import { Loader2, User, Bell, Shield, Camera, Image as ImageIcon, Sun, Moon, Smartphone } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { toast } from '@/shared/components/ui/Toast';
@@ -281,6 +281,24 @@ export default function SettingsPage() {
                 <p className="text-sm text-[var(--color-muted)] mt-1 ml-8">
                   Recibirás notificaciones aunque la app esté cerrada
                 </p>
+              </div>
+
+              <div className="glass-card p-4">
+                <Link
+                  to="/onboarding?mode=notifications"
+                  className="flex items-center gap-3 p-3 bg-[var(--color-glass)] rounded-[var(--radius-field)] hover:bg-[var(--color-glass-hover)] transition-colors"
+                >
+                  <div className="w-10 h-10 rounded-full bg-[var(--color-primary-light)] flex items-center justify-center">
+                    <Smartphone className="h-5 w-5 text-[var(--color-primary)]" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium text-[var(--color-ink)]">Activar en este dispositivo</p>
+                    <p className="text-sm text-[var(--color-muted)]">
+                      Configurá notificaciones push para este teléfono/navegador
+                    </p>
+                  </div>
+                  <span className="text-[var(--color-muted)]">→</span>
+                </Link>
               </div>
 
               <div className="text-sm text-[var(--color-muted)]">
